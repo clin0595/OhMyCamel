@@ -1,0 +1,7 @@
+# dune init proj CS3110-Final-Project
+# OCAMLPARAM: unset
+# Shared cache: enabled-except-user-rules
+# Shared cache location: /home/clin/.cache/dune/db
+# Workspace root:
+# /home/clin/cs3110/finalProject/CS3110-Final-Project/CS3110-Final-Project
+# Auto-detected concurrency: 12
