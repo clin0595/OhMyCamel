@@ -1,4 +1,4 @@
 (library
- (name CS3110_Final_Project)
+ (name Game_Logic)
  (libraries lwt.unix lwt_ppx raylib)
 (preprocess (pps lwt_ppx)))
