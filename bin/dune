@@ -1,4 +1,4 @@
 (executable
  (public_name CS3110-Final-Project)
  (name main)
- (libraries CS3110_Final_Project))
+ (libraries CS3110_Final_Project raylib))

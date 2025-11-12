@@ -1,2 +1,4 @@
 (library
- (name CS3110_Final_Project))
+ (name CS3110_Final_Project)
+ (libraries lwt.unix lwt_ppx raylib)
+(preprocess (pps lwt_ppx)))
