@@ -14,5 +14,5 @@ type result =
 (* val number : int (** [number] is the random generated number that the
    computer chooses. It ranges from [0...9]*) *)
 
-val initial_game_info : game_info
+val initial_game_info : unit -> game_info
 val guess_logic : game_info -> int -> result

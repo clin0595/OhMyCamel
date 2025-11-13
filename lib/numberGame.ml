@@ -8,9 +8,10 @@ type result =
   | Incorrect of int
   | Game_over of int
 
-let initial_game_info =
-  let number = Random.int 10 in
-  { correct_number = number; attempts_remaining = 3 }
+let max_attempts = 3
+
+let initial_game_info () =
+  { correct_number = Random.int 10; attempts_remaining = max_attempts }
 
 let guess_logic (info : game_info) user_guess =
   if user_guess = info.correct_number then Correct 3
