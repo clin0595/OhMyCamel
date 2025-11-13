@@ -38,7 +38,6 @@ let () =
   init_window 800 450 "Number Game";
   set_target_fps 60;
 
-  let state = ref GameState.Home in
   let number_game_info = ref (NumberGame.initial_game_info ()) in
   let message = ref "" in
 
@@ -108,7 +107,8 @@ let () =
     | GameState.Shop ->
         draw_text "SHOP PAGE" 320 150 30 Color.darkblue;
         draw_text "Press H to go home" 270 400 20 Color.darkgray;
-
+        end_drawing ();
+        openShop ();
         if is_key_pressed Key.H then (
           state := GameState.Home;
           message := ""));
