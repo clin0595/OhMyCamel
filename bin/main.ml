@@ -56,7 +56,7 @@ let () =
                stop_game := true;
                message :=
                  Printf.sprintf
-                   "💀 Game over! The number was %d.  \n\
+                   "Game over! The number was %d.  \n\
                     Professor Clarkson tells you to try again next time. \n\
                    \ Press H to go home."
                    n);
