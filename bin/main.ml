@@ -18,7 +18,16 @@ let rec shop_command () =
           let index = int_of_string (List.nth parse_input 1) in
           try print_endline (Shop.get_item_details index)
           with Shop.ItemNotInShop -> print_endline "invalid item")
-      | "buy" -> print_endline "buying isn't avaliable yet"
+      | "buy" -> (
+          let index = int_of_string (List.nth parse_input 1) in
+          try
+            let () = Shop.purchase_item index in
+            print_endline
+              ("Purchase successful. Your remaining balance is "
+              ^ string_of_int (Inventory.getBalance ())
+              ^ ".")
+          with Inventory.TooPoor ->
+            print_endline "You do not have enough funds to make this purchase.")
       | _ -> print_endline "invalid command"
     else print_endline "invalid command";
     shop_command ()
