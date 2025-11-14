@@ -23,6 +23,10 @@ let shop_to_string =
   in
   header ^ body
 
+let interact_with_item i action =
+  if Array.length !shopInventory - 1 < i then raise ItemNotInShop else action
+
 let get_item_details i =
-  if Array.length !shopInventory - 1 < i then raise ItemNotInShop
-  else Item.displayDetails !shopInventory.(i)
+  interact_with_item i Item.displayDetails !shopInventory.(i)
+
+let purchase_item i = interact_with_item i Inventory.buy !shopInventory.(i)

@@ -10,3 +10,5 @@ val shop_to_string : string
 
 val get_item_details : int -> string
 (**[get_item_details i] returns the details of the item at index i*)
+
+val purchase_item : int -> unit
