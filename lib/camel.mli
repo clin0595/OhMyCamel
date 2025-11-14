@@ -4,6 +4,9 @@ type stat = {
   min : int;
 }
 
-val health : stat
-val hunger : stat
-val hygiene : stat
+type pet = {
+  name : string;
+  happiness : stat;
+  hunger : stat;
+  hygiene : stat;
+}

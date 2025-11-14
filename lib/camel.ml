@@ -4,6 +4,9 @@ type stat = {
   min : int;
 }
 
-let health = { max = 100; current = 100; min = 0 }
-let hunger = { max = 100; current = 100; min = 0 }
-let hygiene = { max = 100; current = 100; min = 0 }
+type pet = {
+  name : string;
+  happiness : stat;
+  hunger : stat;
+  hygiene : stat;
+}
