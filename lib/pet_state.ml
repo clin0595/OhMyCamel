@@ -1,6 +1,3 @@
-type test_stat = Camel.stat
-type test_pet = Camel.pet
-
 open Camel
 
 module MyCamel = struct
@@ -46,3 +43,10 @@ module MyCamel = struct
   let get_happy pet = pet.happiness.current
   let get_clean pet = pet.hygiene.current
 end
+
+type pet_action =
+  | Play
+  | Feed
+  | Clean
+  | PlayNumberGame
+  | EndTurn
