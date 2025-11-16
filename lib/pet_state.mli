@@ -14,11 +14,11 @@ module MyCamel : sig
   val get_food : t -> int
   val get_happy : t -> int
   val get_clean : t -> int
-end
 
-type pet_action =
-  | Play
-  | Feed
-  | Clean
-  | PlayNumberGame
-  | EndTurn
+  type pet_action =
+    | Play
+    | Feed
+    | Clean
+    | PlayNumberGame
+    | EndTurn
+end

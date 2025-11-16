@@ -75,7 +75,7 @@ let openShop () =
     \    - [details i] - see details of item i\n\
     \    - [buy i]: purchase item i\n\
     \    - [close shop]: close shop page";
-  shop_command ()
+  shop_command () 
 
 let () =
   init_window 800 450 "Number Game";
