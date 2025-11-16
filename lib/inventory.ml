@@ -1,5 +1,3 @@
-open Item
-
 exception TooPoor
 
 (**[balance] is the total amount of currency the player currently has*)

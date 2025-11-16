@@ -42,11 +42,11 @@ module MyCamel = struct
   let get_food pet = pet.hunger.current
   let get_happy pet = pet.happiness.current
   let get_clean pet = pet.hygiene.current
-end
 
-type pet_action =
-  | Play
-  | Feed
-  | Clean
-  | PlayNumberGame
-  | EndTurn
+  type pet_action =
+    | Play
+    | Feed
+    | Clean
+    | PlayNumberGame
+    | EndTurn
+end

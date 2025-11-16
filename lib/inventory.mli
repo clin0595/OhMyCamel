@@ -1,5 +1,3 @@
-open Item
-
 exception TooPoor
 
 val earn : int -> unit
