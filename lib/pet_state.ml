@@ -3,6 +3,13 @@ open Camel
 module MyCamel = struct
   type t = pet
 
+  type pet_action =
+    | Play
+    | Feed
+    | Clean
+    | PlayNumberGame
+    | EndTurn
+
   let update_stat stat change =
     let new_current = max stat.min (min stat.max (stat.current + change)) in
     stat.current <- new_current;
@@ -42,11 +49,4 @@ module MyCamel = struct
   let get_food pet = pet.hunger.current
   let get_happy pet = pet.happiness.current
   let get_clean pet = pet.hygiene.current
-
-  type pet_action =
-    | Play
-    | Feed
-    | Clean
-    | PlayNumberGame
-    | EndTurn
 end
