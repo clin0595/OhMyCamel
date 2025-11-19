@@ -21,7 +21,7 @@ title: "Oh My Camel"
 # OK if this is a Cornell Github link, but public gallery viewers won't be able to see it.
 git-repo: "https://github.coecis.cornell.edu/cl2728/CS3110-Final-Project"
 # Replace the URL with your own demo video.
-demo-video-url: "link here"
+demo-video-url: "https://www.youtube.com/watch?v=fjSj6PQz-xs"
 # Write a short, attention-grabbing description of your project.
 desc: >
   Our project is a pet camel simulator. The game involves an adorable pet camel which the 
