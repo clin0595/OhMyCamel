@@ -59,7 +59,7 @@ let action action =
   then end_turn ()
 
 let () =
-  init_window 800 450 "Camel Pet Simulator";
+  init_window 1300 800 "Camel Pet Simulator";
   set_target_fps 60;
 
   let number_game_info = ref (NumberGame.initial_game_info ()) in
@@ -157,17 +157,17 @@ let () =
           300 80 30 Color.black;
         draw_text
           ("Hunger: " ^ string_of_int (Pet_state.MyCamel.get_food !pet))
-          300 120 20 Color.darkgreen;
+          300 160 20 Color.darkgreen;
         draw_text
           ("Happiness: " ^ string_of_int (Pet_state.MyCamel.get_happy !pet))
-          300 160 20 Color.darkblue;
+          300 120 20 Color.darkblue;
         draw_text
           ("Hygiene: " ^ string_of_int (Pet_state.MyCamel.get_clean !pet))
-          300 200 20 Color.darkblue;
+          300 200 20 Color.darkpurple;
         draw_text
           ("Coins: " ^ string_of_int (Inventory.getBalance ()))
           300 240 20 Color.gold;
-        draw_text !pet_message 200 300 20 Color.darkgray;
+        draw_text !pet_message 200 400 20 Color.darkgray;
         draw_text "Actions:" 50 100 25 Color.black;
         draw_text "Press 1 to Play (+10 Happiness)" 50 140 20 Color.darkgray;
         draw_text "Press 2 to Feed (+10 Hunger)" 50 180 20 Color.darkgray;
@@ -175,6 +175,7 @@ let () =
         draw_text "Press N to play Number Game (earn coins)" 50 260 20
           Color.darkgray;
         draw_text "Press E to End Turn" 50 300 20 Color.red;
+        draw_text "Press H to go Home" 50 340 20 Color.brown;
         if is_key_pressed Key.One then (
           action Pet_state.MyCamel.Play;
           pet_message := "You played with your pet! +10 Happiness");
