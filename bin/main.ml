@@ -37,6 +37,7 @@ let () =
   let number_game_info = ref (NumberGame.initial_game_info ()) in
   let message = ref "" in
   let pet_message = ref "" in
+  ShopState.load ();
 
   while not (window_should_close ()) do
     begin_drawing ();
@@ -99,11 +100,7 @@ let () =
           number_game_info := NumberGame.initial_game_info ();
           message := "")
     (* Put Shop graphics here *)
-    | Shop ->
-        ShopState.shop_state ();
-        if is_key_pressed Key.H then (
-          set_state Home;
-          message := "")
+    | Shop -> ShopState.shop_state ()
     | PetCare ->
         draw_text
           ("Actions Remaining: " ^ string_of_int !actions_remaining)
