@@ -1,4 +1,4 @@
 (executable
  (public_name CS3110-Final-Project)
  (name main)
- (libraries Game_Logic raylib))
+ (libraries game_logic states raylib))

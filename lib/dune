@@ -1,4 +1,4 @@
 (library
- (name Game_Logic)
+ (name game_logic)
  (libraries lwt.unix lwt_ppx raylib csv)
 (preprocess (pps lwt_ppx)))

@@ -1,6 +1,7 @@
 open Raylib
-open Game_Logic
+open Game_logic
 open GameState
+open States
 
 let pet = ref (Pet_state.MyCamel.create "Camel")
 let actions_remaining = ref 2
@@ -99,6 +100,7 @@ let () =
           message := "")
     (* Put Shop graphics here *)
     | Shop ->
+        ShopState.shop_state ();
         if is_key_pressed Key.H then (
           set_state Home;
           message := "")
