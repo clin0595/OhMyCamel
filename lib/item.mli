@@ -17,6 +17,9 @@ val name : item -> string
 val price : item -> int
 (**[price item] is the price of [item]*)
 
-val displayDetails : item -> string
-(**[displayDetails item] is string description of [item], displaying its name,
+val image : item -> string
+(**[image item] is the string file path of the item's image*)
+
+val displayDetails : item -> string list
+(**[displayDetails item] is list of string description of [item], with its name,
    stats, and type of item*)
