@@ -1,5 +1,3 @@
-exception ItemNotInShop
-
 (**[shopInventory] is an Array of all items currently in shop*)
 let shop_inventory = ref [||]
 

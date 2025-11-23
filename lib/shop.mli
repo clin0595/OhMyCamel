@@ -1,5 +1,3 @@
-exception ItemNotInShop
-
 val initShop : unit
 (**[initShop] initializes the shop where the items are defined in
    [data/storeItems.csv]*)
