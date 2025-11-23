@@ -1,45 +1,16 @@
 open Raylib
 open Game_Logic
+open GameState
 
-let state = ref GameState.Home
 let pet = ref (Pet_state.MyCamel.create "Camel")
 let actions_remaining = ref 2
 let day = ref 1
-
-let rec shop_command () =
-  let user_input = read_line () in
-  if String.lowercase_ascii user_input = "close shop" then (
-    print_endline "shop closed";
-    state := GameState.Home)
-  else
-    let parse_input =
-      Str.split (Str.regexp " ") (String.lowercase_ascii user_input)
-    in
-    if List.length parse_input = 2 then
-      match List.hd parse_input with
-      | "details" -> (
-          let index = int_of_string (List.nth parse_input 1) in
-          try print_endline (Shop.get_item_details index)
-          with Shop.ItemNotInShop -> print_endline "invalid item")
-      | "buy" -> (
-          let index = int_of_string (List.nth parse_input 1) in
-          try
-            let () = Shop.purchase_item index in
-            print_endline
-              ("Purchase successful. Your remaining balance is "
-              ^ string_of_int (Inventory.getBalance ())
-              ^ ".")
-          with Inventory.TooPoor ->
-            print_endline "You do not have enough funds to make this purchase.")
-      | _ -> print_endline "invalid command"
-    else print_endline "invalid command";
-    shop_command ()
 
 let end_turn () =
   pet := Pet_state.MyCamel.decrease_stat !pet;
   actions_remaining := 2;
   day := !day + 1;
-  if not (Pet_state.MyCamel.is_alive !pet) then state := GameState.GameOver
+  if not (Pet_state.MyCamel.is_alive !pet) then set_state GameOver
 
 let action action =
   if !actions_remaining > 0 then (
@@ -48,7 +19,7 @@ let action action =
     | Pet_state.MyCamel.Play -> pet := Pet_state.MyCamel.play !pet 10
     | Pet_state.MyCamel.Feed -> pet := Pet_state.MyCamel.feed !pet 15
     | Pet_state.MyCamel.Clean -> pet := Pet_state.MyCamel.clean !pet 20
-    | Pet_state.MyCamel.PlayNumberGame -> state := GameState.NumberGame
+    | Pet_state.MyCamel.PlayNumberGame -> set_state NumberGame
     | Pet_state.MyCamel.EndTurn ->
         actions_remaining := 0;
         end_turn ());
@@ -59,46 +30,34 @@ let action action =
   then end_turn ()
 
 let () =
-  init_window 800 450 "Camel Pet Simulator";
+  init_window 1300 800 "Camel Pet Simulator";
   set_target_fps 60;
 
   let number_game_info = ref (NumberGame.initial_game_info ()) in
   let message = ref "" in
   let pet_message = ref "" in
 
-  let openShop () =
-    Shop.initShop;
-    print_endline "Welcome to the Shop";
-    print_endline Shop.shop_to_string;
-    print_endline
-      "avaliable commands: (* input item number in place of i)\n\
-      \    - [details i] - see details of item i\n\
-      \    - [buy i]: purchase item i\n\
-      \    - [close shop]: close shop page";
-    shop_command ()
-  in
-
   while not (window_should_close ()) do
     begin_drawing ();
     clear_background Color.raywhite;
 
-    (match !state with
+    (match get_state () with
     (* Home logic goes here *)
-    | GameState.Home ->
+    | Home ->
         draw_text "HOME PAGE" 300 100 40 Color.black;
         draw_text "Press P to take care of your pet" 220 160 20 Color.darkgray;
         draw_text "Press N to play the Number Game" 200 200 20 Color.darkgray;
         draw_text "Press S to open the Shop" 250 240 20 Color.darkgray;
         if is_key_pressed Key.P then (
-          state := GameState.PetCare;
+          set_state PetCare;
           pet_message := "");
         if is_key_pressed Key.N then (
-          state := GameState.NumberGame;
+          set_state NumberGame;
           number_game_info := NumberGame.initial_game_info ();
           message := "");
-        if is_key_pressed Key.S then state := GameState.Shop
+        if is_key_pressed Key.S then set_state Shop
     (* Number game logic goes here *)
-    | GameState.NumberGame ->
+    | NumberGame ->
         draw_text "NUMBER GAME" 270 50 30 Color.darkgreen;
         draw_text
           "Professor Clarkson is thinking of a number \n\
@@ -131,23 +90,19 @@ let () =
                    n);
         (* If game over, press any key to go home *)
         if !stop_game && get_key_pressed () <> Key.Null then (
-          state := GameState.Home;
+          set_state Home;
           number_game_info := NumberGame.initial_game_info ();
           message := "");
         if is_key_pressed Key.H then (
-          state := GameState.Home;
+          set_state Home;
           number_game_info := NumberGame.initial_game_info ();
           message := "")
     (* Put Shop graphics here *)
-    | GameState.Shop ->
-        draw_text "SHOP PAGE" 320 150 30 Color.darkblue;
-        draw_text "Press H to go home" 270 400 20 Color.darkgray;
-        end_drawing ();
-        openShop ();
+    | Shop ->
         if is_key_pressed Key.H then (
-          state := GameState.Home;
+          set_state Home;
           message := "")
-    | GameState.PetCare ->
+    | PetCare ->
         draw_text
           ("Actions Remaining: " ^ string_of_int !actions_remaining)
           10 10 20 Color.black;
@@ -185,16 +140,16 @@ let () =
           action Pet_state.MyCamel.Clean;
           pet_message := "You cleaned your pet! +10 Hygiene");
         if is_key_pressed Key.N then (
-          state := GameState.NumberGame;
+          set_state NumberGame;
           number_game_info := NumberGame.initial_game_info ();
           message := "");
         if is_key_pressed Key.E then (
           action Pet_state.MyCamel.EndTurn;
           message := "");
         if is_key_pressed Key.H then (
-          state := GameState.Home;
+          set_state Home;
           message := "")
-    | GameState.GameOver ->
+    | GameOver ->
         draw_text "GAME OVER" 300 150 40 Color.red;
         draw_text "Your pet has died!." 250 200 20 Color.darkgray;
         draw_text
@@ -205,7 +160,7 @@ let () =
           pet := Pet_state.MyCamel.create "Camel";
           actions_remaining := 2;
           day := 1;
-          state := GameState.Home));
+          set_state Home));
     end_drawing ()
   done;
 
