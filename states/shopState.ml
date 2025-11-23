@@ -91,12 +91,12 @@ let draw_items () =
         (Rectangle.create
            (405. +. (float_of_int (i mod 3) *. 170.))
            (155. +. (float_of_int (i / 3) *. 170.))
-           125. 125.))
+           150. 150.))
     !item_images
 
 let shop_state () =
-  if !current_state = Menu then draw_items ()
-  else
+  draw_items ();
+  if !current_state <> Menu then
     draw_shop_card
       Shop.get_shop_inventory.(get_index !current_click_x !current_click_y);
   item_click ();
