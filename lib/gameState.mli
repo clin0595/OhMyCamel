@@ -1,6 +1,7 @@
 type t =
   | Home
   | NumberGame
+  | ClickingGame
   | Shop
   | PetCare
   | GameOver

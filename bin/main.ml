@@ -48,8 +48,9 @@ let () =
     | Home ->
         draw_text "HOME PAGE" 300 100 40 Color.black;
         draw_text "Press P to take care of your pet" 220 160 20 Color.darkgray;
-        draw_text "Press N to play the Number Game" 200 200 20 Color.darkgray;
-        draw_text "Press S to open the Shop" 250 240 20 Color.darkgray;
+        draw_text "Press N to play the Number Game" 220 200 20 Color.darkgray;
+        draw_text "Press C to play the Clicking Game" 220 240 20 Color.darkgray;
+        draw_text "Press S to open the Shop" 220 280 20 Color.darkgray;
         if is_key_pressed Key.P then (
           set_state PetCare;
           pet_message := "");
@@ -57,7 +58,8 @@ let () =
           set_state NumberGame;
           number_game_info := NumberGame.initial_game_info ();
           message := "");
-        if is_key_pressed Key.S then set_state Shop
+        if is_key_pressed Key.S then set_state Shop;
+        if is_key_pressed Key.C then set_state ClickingGame
     (* Number game logic goes here *)
     | NumberGame ->
         draw_text "NUMBER GAME" 270 50 30 Color.darkgreen;
@@ -100,7 +102,8 @@ let () =
           number_game_info := NumberGame.initial_game_info ();
           message := "")
     (* Put Shop graphics here *)
-    | Shop -> ShopState.shop_state ()
+    | Shop -> ShopState.run_shop ()
+    | ClickingGame -> ClickingGameState.run_game ()
     | PetCare ->
         draw_text
           ("Actions Remaining: " ^ string_of_int !actions_remaining)

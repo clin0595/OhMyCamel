@@ -96,7 +96,6 @@ let get_index x y =
    item's card onto view. If the [current_state] is [Details] it checks if the
    back or buy button is pressed. If back button is pressed, the state is
    returned to menu. If buy is pressed, it processes the purchase of the item.*)
-
 let process_click () =
   if is_mouse_button_pressed MouseButton.Left then (
     if !current_state = Menu then (
@@ -121,7 +120,7 @@ let process_click () =
             current_state := Menu
           with Inventory.TooPoor -> print_endline "no money"))
 
-let shop_state () =
+let run_shop () =
   draw_balance ();
   draw_items ();
   if !current_state <> Menu then

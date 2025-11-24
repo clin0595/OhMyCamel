@@ -1,4 +1,4 @@
-val shop_state : unit -> unit
+val run_shop : unit -> unit
 (**[shop_state] draws the shop onto view and processes user interactions,
    allowing users to view item details and purchase items*)
 
