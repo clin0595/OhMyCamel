@@ -7,30 +7,34 @@ type state =
   | EndGame
 
 type target = {
-  (* point : int; *)
+  point : int;
   location : Vector2.t;
   radius : float;
   mutable life : float;
   mutable clicked : bool;
 }
 
+type combo = {
+  number : int;
+  mutable remaining_time : float;
+}
+
+let combo = ref 0
 let time = ref 0.
 let spawn_timer = ref 0.
 let spawn_interval = ref 1.
 let life = ref 5
 
-let hard_target =
-  { location = Vector2.create 0. 0.; radius = 30.; life = 2.; clicked = false }
+let make_target point radius life =
+  { point; location = Vector2.create 0. 0.; radius; life; clicked = false }
 
-let med_target =
-  { location = Vector2.create 0. 0.; radius = 50.; life = 3.; clicked = false }
-
-let easy_target =
-  { location = Vector2.create 0. 0.; radius = 70.; life = 4.; clicked = false }
-
+let hard_target = make_target 100 30. 2.
+let med_target = make_target 50 50. 3.
+let easy_target = make_target 20 70. 4.
 let current_targets = ref []
 let current_state = ref Menu
 let point_click = ref (Vector2.create 0. 0.)
+let current_combos = ref []
 
 let random_target x y =
   let random_num = Random.int 3 in
@@ -50,7 +54,7 @@ let generate_target () =
 
 let rec check_for_collision target_lst =
   match target_lst with
-  | [] -> ()
+  | [] -> combo := 0
   | h :: t ->
       if
         check_collision_point_circle h.location
@@ -58,7 +62,10 @@ let rec check_for_collision target_lst =
           h.radius
       then (
         h.life <- 0.;
-        h.clicked <- true)
+        h.clicked <- true;
+        combo := !combo + 1;
+        current_combos :=
+          { number = !combo; remaining_time = 1.0 } :: !current_combos)
       else check_for_collision t
 
 let process_click () =
@@ -74,7 +81,11 @@ let remove_dead_targets () =
   current_targets :=
     List.filter
       (fun t ->
-        if t.life <= 0. && not t.clicked then life := !life - 1;
+        if t.life <= 0. && not t.clicked then (
+          life := !life - 1;
+          combo := 0)
+        else if t.life <= 0. && t.clicked then
+          ClickingGame.add_points t.point !combo;
         t.life > 0.)
       !current_targets
 
@@ -88,6 +99,19 @@ let process_targets () =
       t.life <- t.life -. Raylib.get_frame_time ();
       remove_dead_targets ())
     !current_targets
+
+let draw_combos () =
+  List.iter
+    (fun c ->
+      let fading_color =
+        Color.create 255 0 136 (int_of_float (c.remaining_time *. 255.))
+      in
+      draw_text (string_of_int c.number) 1150 60 100 fading_color;
+      c.remaining_time <- c.remaining_time -. Raylib.get_frame_time ())
+    !current_combos
+
+let remove_faded_combo () =
+  current_combos := List.filter (fun c -> c.remaining_time > 0.) !current_combos
 
 let main_menu () =
   draw_text "Game Name Here" 260 200 75 Color.darkgray;
@@ -103,9 +127,14 @@ let game_play () =
     time := 0.);
   spawn_timer := !spawn_timer +. Raylib.get_frame_time ();
   print_float !spawn_timer;
+  draw_text
+    ("Score: " ^ string_of_int (ClickingGame.get_score ()))
+    60 60 30 Color.black;
   generate_target ();
   process_targets ();
   process_click ();
+  draw_combos ();
+  remove_faded_combo ();
   if !life <= 0 then current_state := EndGame
 
 let game_over () =
@@ -114,7 +143,9 @@ let game_over () =
     time := 0.;
     spawn_interval := 1.;
     life := 5;
-    current_targets := []
+    current_targets := [];
+    combo := 0;
+    ClickingGame.reset_score ()
   in
   draw_text "Game Over" 260 300 40 Color.darkgray;
   if is_key_pressed Key.H then reset_game ()
