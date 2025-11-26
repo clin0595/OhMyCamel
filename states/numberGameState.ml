@@ -1,20 +1,24 @@
 open Raylib
 open Game_logic
 
-(* Needed for the number game, please do not remove *)
 let number_game_info = ref (NumberGame.initial_game_info ())
 let game_over = ref false
 
+(** [number_game_run message] runs the number game, updating the [message] ref
+    with game status *)
 let number_game_run message =
   (* Title + instructions *)
-  draw_text "NUMBER GAME" 270 50 30 Color.darkgreen;
-  draw_text
-    "Professor Clarkson is thinking of a number \n\
-     from 0 to 9. What is he thinking of?"
-    260 120 20 Color.black;
+  (* let img = Raylib.load_image "assets/clarkson_image.png" in
+  let camel_texture = Raylib.load_texture_from_image img in
+  Raylib.unload_image img (* free the image; texture stays *);
+  Raylib.draw_texture camel_texture 100 200 Raylib.Color.white; *)
+  draw_text "NUMBER GAME" 390 50 70 Color.blue;
+  draw_rectangle_gradient_v 0 570 1300 300 Color.raywhite Color.gray;
+  draw_text "Professor Clarkson" 40 600 30 Color.black;
+  draw_text "I'm thinking of a number from 0 to 9. What am I thinking of?" 40
+    660 20 Color.black;
   draw_text !message 200 200 20 Color.darkgray;
 
-  (* Show home prompt only AFTER game ends *)
   if !game_over then draw_text "Press H to go home" 270 400 20 Color.darkgray;
 
   (* Gameplay logic *)
