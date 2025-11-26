@@ -34,7 +34,6 @@ let () =
   init_window 1300 800 "Camel Pet Simulator";
   set_target_fps 60;
 
-  let number_game_info = ref (NumberGame.initial_game_info ()) in
   let message = ref "" in
   let pet_message = ref "" in
   ShopState.load ();
@@ -56,51 +55,11 @@ let () =
           pet_message := "");
         if is_key_pressed Key.N then (
           set_state NumberGame;
-          number_game_info := NumberGame.initial_game_info ();
           message := "");
         if is_key_pressed Key.S then set_state Shop;
         if is_key_pressed Key.C then set_state ClickingGame
     (* Number game logic goes here *)
-    | NumberGame ->
-        draw_text "NUMBER GAME" 270 50 30 Color.darkgreen;
-        draw_text
-          "Professor Clarkson is thinking of a number \n\
-          \ from 0 to 9. What is he thinking of?"
-          260 120 20 Color.black;
-        draw_text !message 200 200 20 Color.darkgray;
-        draw_text "Press H to go home" 270 400 20 Color.darkgray;
-        let stop_game = ref false in
-        let key = get_key_pressed () in
-        (if key >= Key.Zero && key <= Key.Nine then
-           let guess = Key.to_int key - Key.to_int Key.Zero in
-           let result = NumberGame.guess_logic !number_game_info guess in
-           match result with
-           | NumberGame.Correct coins ->
-               message :=
-                 Printf.sprintf
-                   "That's correct! Professor Clarkson is impressed. \n\
-                   \ He gives you %d coins. \n\
-                   \ You now have (insert coins here) coins!"
-                   coins
-           | NumberGame.Incorrect tries ->
-               message := Printf.sprintf "Incorrect! %d tries remaining." tries
-           | NumberGame.Game_over n ->
-               stop_game := true;
-               message :=
-                 Printf.sprintf
-                   "Game over! The number was %d.  \n\
-                    Professor Clarkson tells you to try again next time. \n\
-                   \ Press H to go home."
-                   n);
-        (* If game over, press any key to go home *)
-        if !stop_game && get_key_pressed () <> Key.Null then (
-          set_state Home;
-          number_game_info := NumberGame.initial_game_info ();
-          message := "");
-        if is_key_pressed Key.H then (
-          set_state Home;
-          number_game_info := NumberGame.initial_game_info ();
-          message := "")
+    | NumberGame -> NumberGameState.number_game_run message
     (* Put Shop graphics here *)
     | Shop -> ShopState.run_shop ()
     | ClickingGame -> ClickingGameState.run_game ()
@@ -144,7 +103,7 @@ let () =
           pet_message := "You cleaned your pet! +10 Hygiene");
         if is_key_pressed Key.N then (
           set_state NumberGame;
-          number_game_info := NumberGame.initial_game_info ();
+
           message := "");
         if is_key_pressed Key.E then (
           action Pet_state.MyCamel.EndTurn;
