@@ -1,7 +1,10 @@
 open Raylib
 open Game_logic
 
+(** [number_game_info] is the current state of the number game *)
 let number_game_info = ref (NumberGame.initial_game_info ())
+
+(** [game_over] indicates whether the game is over *)
 let game_over = ref false
 
 (** [clarkson_texture] is the texture for Professor Clarkson's image *)
@@ -27,7 +30,7 @@ let load () =
 let draw_clarkson () =
   let tex = if !game_over then !win_clarkson_texture else !clarkson_texture in
   match tex with
-  | Some t -> draw_texture_ex t (Vector2.create 320. 100.) 0. 0.15 Color.white
+  | Some t -> draw_texture_ex t (Vector2.create 350. 100.) 0. 0.15 Color.white
   | None -> draw_text "No texture loaded" 50 50 20 Color.red
 
 (** [draw_UI ()] draws the static UI elements of the number game. *)
@@ -37,14 +40,15 @@ let draw_UI () =
   draw_text "NUMBER GAME" 390 50 70 Color.blue;
 
   draw_rectangle_gradient_v 0 650 1300 200 Color.white Color.lightgray;
-  draw_text "Professor Clarkson" 40 670 30 Color.black;
-  draw_text "I'm thinking of a number from 0 to 9..." 40 720 20 Color.black
+  draw_text "Professor Clarkson" 40 670 30 Color.black
 
 (** [number_game_run message] runs the number game, updating the UI. *)
 let number_game_run message =
   draw_UI ();
 
-  draw_text !message 200 200 20 Color.darkgray;
+  if !message = "" then
+    draw_text "I'm thinking of a number from 0 to 9..." 40 720 20 Color.black
+  else draw_text !message 40 720 20 Color.darkgray;
 
   if !game_over then draw_text "Press H to go home" 270 400 20 Color.darkgray;
 
@@ -66,12 +70,9 @@ let number_game_run message =
        | NumberGame.Incorrect tries ->
            message := Printf.sprintf "Incorrect! %d tries remaining." tries
        | NumberGame.Game_over n ->
-           message :=
-             Printf.sprintf "Game over! The number was %d.\nPress H to go home."
-               n;
+           message := Printf.sprintf "Game over! The number was %d." n;
            game_over := true);
 
-  (* --- End game reset --- *)
   if !game_over && is_key_pressed Key.H then (
     GameState.set_state Home;
     number_game_info := NumberGame.initial_game_info ();
