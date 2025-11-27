@@ -33,7 +33,8 @@ let action action =
 let () =
   init_window 1300 800 "Camel Pet Simulator";
   set_target_fps 60;
-  let background_texture = load_texture "assets/Home_Page.png" in
+  let home_texture = load_texture "assets/Home_Page.png" in
+  let pet_sim_texture = load_texture "assets/pet_sim.png" in
 
   let message = ref "" in
   let pet_message = ref "" in
@@ -44,17 +45,13 @@ let () =
     begin_drawing ();
     clear_background Color.raywhite;
 
-    draw_texture background_texture 0 0 Color.white;
-
     (match get_state () with
     (* Home logic goes here *)
     | Home ->
+        draw_texture home_texture 0 0 Color.white;
         (* draw_text "HOME PAGE" 300 100 40 Color.black; *)
         draw_text "Press P to take care of your pet" 345 590 35 Color.black;
-        (* draw_text "Press N to play the Number Game" 220 200 20
-           Color.darkgray; draw_text "Press C to play the Clicking Game" 220 240
-           20 Color.darkgray; draw_text "Press S to open the Shop" 220 280 20
-           Color.darkgray; *)
+
         if is_key_pressed Key.P then (
           set_state PetCare;
           pet_message := "");
@@ -69,38 +66,47 @@ let () =
     | Shop -> ShopState.run_shop ()
     | ClickingGame -> ClickingGameState.run_game ()
     | PetCare ->
+        draw_texture pet_sim_texture 0 0 Color.white;
+
         draw_text
           ("Actions Remaining: " ^ string_of_int !actions_remaining)
-          10 10 20 Color.black;
-        draw_text ("Day: " ^ string_of_int !day) 20 40 20 Color.darkgray;
+          980 85 20 Color.black;
+        draw_text ("Day: " ^ string_of_int !day) 980 45 30 Color.black;
         draw_text
           ("Pet Name: " ^ Pet_state.MyCamel.get_name !pet)
-          300 80 30 Color.black;
+          60 45 30 Color.black;
         draw_text
           ("Hunger: " ^ string_of_int (Pet_state.MyCamel.get_food !pet))
-          300 160 20 Color.darkgreen;
+          60 90 20 Color.darkgreen;
         draw_text
           ("Happiness: " ^ string_of_int (Pet_state.MyCamel.get_happy !pet))
-          300 120 20 Color.darkblue;
+          60 130 20 Color.darkblue;
         draw_text
           ("Hygiene: " ^ string_of_int (Pet_state.MyCamel.get_clean !pet))
-          300 200 20 Color.darkpurple;
+          60 170 20 Color.darkpurple;
         draw_text
           ("Coins: " ^ string_of_int (Inventory.getBalance ()))
-          300 240 20 Color.gold;
+          280 170 20 Color.gold;
+        draw_text "Open Shop" 280 90 20 Color.darkgray;
+        draw_text "S" 400 90 20 Color.darkbrown;
+        draw_text "End Turn" 280 130 20 Color.red;
+        draw_text "E" 400 130 20 Color.red;
+
         draw_text !pet_message 200 400 20 Color.darkgray;
-        draw_text "Actions:" 50 100 25 Color.black;
-        draw_text "Press 1 to Play (+10 Happiness)" 50 140 20 Color.darkgray;
-        draw_text "Press 2 to Feed (+10 Hunger)" 50 180 20 Color.darkgray;
-        draw_text "Press 3 to Clean (+10 Hygiene)" 50 220 20 Color.darkgray;
-        draw_text "Press N to play Number Game (earn coins)" 50 260 20
-          Color.darkgray;
-        draw_text "Press C to play Clicking Game (earn coins)" 50 300 20
-          Color.darkgray;
-        draw_text "Press S to open the Shop (earn coins)" 50 340 20
-          Color.darkgray;
-        draw_text "Press E to End Turn" 50 380 20 Color.red;
-        draw_text "Press H to go Home" 50 420 20 Color.brown;
+        draw_text "Actions:" 60 280 25 Color.black;
+        draw_text "Press:" 240 280 20 Color.darkbrown;
+        draw_text "Play (+10 Happiness)" 60 320 20 Color.darkgray;
+        draw_text "1" 280 320 20 Color.darkbrown;
+        draw_text "Feed (+10 Hunger)" 60 360 20 Color.darkgray;
+        draw_text "2" 280 360 20 Color.darkbrown;
+        draw_text "Clean (+10 Hygiene)" 60 400 20 Color.darkgray;
+        draw_text "3" 280 400 20 Color.darkbrown;
+        draw_text "Earn coins" 60 440 20 Color.darkgray;
+        draw_text "Number Game" 60 480 20 Color.darkgray;
+        draw_text "N" 280 480 20 Color.darkbrown;
+        draw_text "Clicking Game" 60 520 20 Color.darkgray;
+        draw_text "C" 280 520 20 Color.darkbrown;
+
         if is_key_pressed Key.One then (
           action Pet_state.MyCamel.Play;
           pet_message := "You played with your pet! +10 Happiness");
@@ -134,6 +140,7 @@ let () =
           set_state Home));
     end_drawing ()
   done;
-  unload_texture background_texture;
+  unload_texture home_texture;
+  unload_texture pet_sim_texture;
 
   close_window ()
