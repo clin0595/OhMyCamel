@@ -62,9 +62,11 @@ let () =
           set_state NumberGame;
           message := "");
         if is_key_pressed Key.S then set_state Shop;
-        if is_key_pressed Key.C then set_state ClickingGame
+        if is_key_pressed Key.C then set_state ClickingGame;
+        if is_key_pressed Key.J then set_state CamelGame
     (* Number game logic goes here *)
     | NumberGame -> NumberGameState.number_game_run message
+    | CamelGame -> CamelGameState.camel_game_run ()
     (* Put Shop graphics here *)
     | Shop -> ShopState.run_shop ()
     | ClickingGame -> ClickingGameState.run_game ()
