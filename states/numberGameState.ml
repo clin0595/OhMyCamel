@@ -14,9 +14,13 @@ let clarkson_texture : Texture.t option ref = ref None
 *)
 let win_clarkson_texture : Texture.t option ref = ref None
 
-(** [load] loads the Clarkson image *)
+let game_texture : Texture.t option ref = ref None
+let gameover_texture : Texture.t option ref = ref None
+
+(** [load] loads the Clarkson image and background*)
 let load () =
   let clarkson_image = load_image "assets/clarkson_image.png" in
+
   let tex1 = load_texture_from_image clarkson_image in
   unload_image clarkson_image;
   clarkson_texture := Some tex1;
@@ -24,7 +28,19 @@ let load () =
   let win_clarkson_image = load_image "assets/win_clarkson_image.png" in
   let tex2 = load_texture_from_image win_clarkson_image in
   unload_image win_clarkson_image;
-  win_clarkson_texture := Some tex2
+  win_clarkson_texture := Some tex2;
+
+  let game_image = load_image "assets/number_game_bg.png" in
+
+  let texbg1 = load_texture_from_image game_image in
+  unload_image game_image;
+  game_texture := Some texbg1;
+
+  let gameover_image = load_image "assets/number_game_bg_win.png" in
+
+  let texbg2 = load_texture_from_image gameover_image in
+  unload_image gameover_image;
+  gameover_texture := Some texbg2
 
 (** [draw_clarkson ()] draws the image of Professor Clarkson on the screen. *)
 let draw_clarkson () =
@@ -33,9 +49,17 @@ let draw_clarkson () =
   | Some t -> draw_texture_ex t (Vector2.create 350. 100.) 0. 0.15 Color.white
   | None -> draw_text "No texture loaded" 50 50 20 Color.red
 
+(** [draw_background ()] draws the background on the screen. *)
+let draw_background () =
+  let tex = if !game_over then !gameover_texture else !game_texture in
+  match tex with
+  | Some t -> draw_texture t 0 0 Color.white
+  | None -> draw_text "No texture loaded" 50 50 20 Color.red
+
 (** [draw_UI ()] draws the static UI elements of the number game. *)
 
 let draw_UI () =
+  draw_background ();
   draw_clarkson ();
   draw_text "NUMBER GAME" 390 50 70 Color.blue;
 
@@ -50,7 +74,7 @@ let number_game_run message =
     draw_text "I'm thinking of a number from 0 to 9..." 40 720 20 Color.black
   else draw_text !message 40 720 20 Color.darkgray;
 
-  if !game_over then draw_text "Press H to go home" 270 400 20 Color.darkgray;
+  if !game_over then draw_text "Press P to go back" 270 400 20 Color.darkgray;
 
   (if not !game_over then
      let key = get_key_pressed () in
@@ -77,8 +101,8 @@ let number_game_run message =
                "Game over! The number was %d. Better luck next time!" n;
            game_over := true);
 
-  if !game_over && is_key_pressed Key.H then (
-    GameState.set_state Home;
+  if !game_over && is_key_pressed Key.P then (
+    GameState.set_state PetCare;
     number_game_info := NumberGame.initial_game_info ();
     game_over := false;
     message := "")

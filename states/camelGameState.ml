@@ -61,7 +61,8 @@ let camel_game_run () =
     draw_text
       ("Coins Earned: " ^ string_of_int coins_earned)
       350 300 40 Color.black;
-    draw_text "Press R to restart or H to go home" 300 350 30 Color.darkgray;
+    draw_text "Press R to restart or P to go back to pet" 300 350 30
+      Color.darkgray;
     CamelGame.pause_timer ())
   else if CamelGame.game_won () then (
     draw_text "YOU WON!" 500 200 50 Color.green;
@@ -70,7 +71,8 @@ let camel_game_run () =
     draw_text
       ("Coins Earned: " ^ string_of_int coins_earned)
       350 300 40 Color.black;
-    draw_text "Press R to restart or H to go home" 300 350 30 Color.darkgray;
+    draw_text "Press R to restart or P to go back to pet" 300 350 30
+      Color.darkgray;
     CamelGame.pause_timer ())
   else (
     if
@@ -101,8 +103,8 @@ let camel_game_run () =
         !(!camel_game_info.obstacles)
     then !camel_game_info.game_over <- true);
 
-  if is_key_pressed Key.H then GameState.set_state Home
+  if is_key_pressed Key.P then GameState.set_state PetCare
   else if
     (!camel_game_info.game_over || CamelGame.game_won ())
-    && (is_key_pressed Key.R || is_key_pressed Key.H)
+    && (is_key_pressed Key.R || is_key_pressed Key.P)
   then reset_game ()

@@ -20,11 +20,11 @@ let pet_game_run pet day actions_remaining pet_message =
     60 130 20 Color.darkgreen;
   draw_text
     ("Coins: " ^ string_of_int (Inventory.getBalance ()))
-    280 170 20 Color.gold;
-  draw_text "Open Shop" 280 90 20 Color.darkgray;
-  draw_text "S" 400 90 20 Color.brown;
-  draw_text "End Turn" 280 130 20 Color.red;
-  draw_text "E" 400 130 20 Color.red;
+    250 170 20 Color.gold;
+  draw_text "Open Shop" 250 90 20 Color.darkgray;
+  draw_text "S" 370 90 20 Color.brown;
+  draw_text "End Turn" 250 130 20 Color.red;
+  draw_text "E" 370 130 20 Color.red;
 
   draw_text !pet_message 400 755 25 Color.black;
 

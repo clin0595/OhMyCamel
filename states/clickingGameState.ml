@@ -148,10 +148,10 @@ let game_over () =
     ClickingGame.reset_score ()
   in
   draw_text "Game Over" 260 300 40 Color.darkgray;
-  if is_key_pressed Key.H then reset_game ()
+  if is_key_pressed Key.P then reset_game ()
 
 let run_game () =
   if !current_state = Menu then main_menu ();
   if !current_state = Ongoing then game_play ();
   if !current_state = EndGame then game_over ();
-  if is_key_pressed Key.H then GameState.set_state Home
+  if is_key_pressed Key.P then GameState.set_state PetCare
