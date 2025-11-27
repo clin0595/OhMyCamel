@@ -13,11 +13,17 @@ type obstacle = {
   mutable speed : float;
 }
 
+type game_state =
+  | Playing
+  | GameOver
+  | Won
+
 type game_info = {
   camel : camel_state;
   mutable score : int;
   mutable game_over : bool;
   obstacles : obstacle list ref;
+  game : game_state;
 }
 
 val camel_jump : camel_state -> unit
@@ -40,3 +46,25 @@ val move_obstacles : obstacle list -> unit
 val delete_obstacles : obstacle list -> obstacle list
 (** [delete_obstacles obstacles] removes obstacles that have moved off the
     screen *)
+
+val init_game_timer : unit -> unit
+(** [init_game_timer ()] initializes the game timer at the start of the game *)
+
+val get_remaining_time : unit -> float
+(** [get_remaining_time ()] returns the remaining time in seconds *)
+
+val pause_timer : unit -> unit
+(** [pause_timer ()] freezes the timer at its current elapsed time *)
+
+val reset_timer : unit -> unit
+(** [reset_timer ()] resets the timer for a new game *)
+
+val get_coins_earned : unit -> int
+(** [get_coins_earned ()] returns the coins earned based on elapsed time *)
+
+val game_won : unit -> bool
+(** [game_won ()] returns true if the timer has reached zero *)
+
+val check_collision : camel_state -> obstacle list -> bool
+(** [check_collision camel obstacles] checks if the camel has collided with any
+    obstacles in [obstacles] *)
