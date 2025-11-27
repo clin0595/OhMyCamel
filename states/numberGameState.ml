@@ -62,15 +62,19 @@ let number_game_run message =
        | NumberGame.Correct coins ->
            message :=
              Printf.sprintf
-               "That's correct! Professor Clarkson is impressed.\n\
-                He gives you %d coins."
-               coins;
+               "That's correct! I am impressed.\n\
+                Here's %d coins as a reward. You now have %d coins in total."
+               coins
+               (Inventory.getBalance () + coins);
            Inventory.earn coins;
            game_over := true
        | NumberGame.Incorrect tries ->
-           message := Printf.sprintf "Incorrect! %d tries remaining." tries
+           message :=
+             Printf.sprintf "Incorrect! You have %d tries remaining." tries
        | NumberGame.Game_over n ->
-           message := Printf.sprintf "Game over! The number was %d." n;
+           message :=
+             Printf.sprintf
+               "Game over! The number was %d. Better luck next time!" n;
            game_over := true);
 
   if !game_over && is_key_pressed Key.H then (
