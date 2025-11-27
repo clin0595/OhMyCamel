@@ -37,6 +37,7 @@ let () =
   let message = ref "" in
   let pet_message = ref "" in
   ShopState.load ();
+  NumberGameState.load ();
 
   while not (window_should_close ()) do
     begin_drawing ();
