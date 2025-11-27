@@ -33,6 +33,7 @@ let action action =
 let () =
   init_window 1300 800 "Camel Pet Simulator";
   set_target_fps 60;
+  let background_texture = load_texture "assets/Home_Page.png" in
 
   let message = ref "" in
   let pet_message = ref "" in
@@ -43,14 +44,17 @@ let () =
     begin_drawing ();
     clear_background Color.raywhite;
 
+    draw_texture background_texture 0 0 Color.white;
+
     (match get_state () with
     (* Home logic goes here *)
     | Home ->
-        draw_text "HOME PAGE" 300 100 40 Color.black;
-        draw_text "Press P to take care of your pet" 220 160 20 Color.darkgray;
-        draw_text "Press N to play the Number Game" 220 200 20 Color.darkgray;
-        draw_text "Press C to play the Clicking Game" 220 240 20 Color.darkgray;
-        draw_text "Press S to open the Shop" 220 280 20 Color.darkgray;
+        (* draw_text "HOME PAGE" 300 100 40 Color.black; *)
+        draw_text "Press P to take care of your pet" 345 590 35 Color.black;
+        (* draw_text "Press N to play the Number Game" 220 200 20
+           Color.darkgray; draw_text "Press C to play the Clicking Game" 220 240
+           20 Color.darkgray; draw_text "Press S to open the Shop" 220 280 20
+           Color.darkgray; *)
         if is_key_pressed Key.P then (
           set_state PetCare;
           pet_message := "");
@@ -91,8 +95,12 @@ let () =
         draw_text "Press 3 to Clean (+10 Hygiene)" 50 220 20 Color.darkgray;
         draw_text "Press N to play Number Game (earn coins)" 50 260 20
           Color.darkgray;
-        draw_text "Press E to End Turn" 50 300 20 Color.red;
-        draw_text "Press H to go Home" 50 340 20 Color.brown;
+        draw_text "Press C to play Clicking Game (earn coins)" 50 300 20
+          Color.darkgray;
+        draw_text "Press S to open the Shop (earn coins)" 50 340 20
+          Color.darkgray;
+        draw_text "Press E to End Turn" 50 380 20 Color.red;
+        draw_text "Press H to go Home" 50 420 20 Color.brown;
         if is_key_pressed Key.One then (
           action Pet_state.MyCamel.Play;
           pet_message := "You played with your pet! +10 Happiness");
@@ -126,5 +134,6 @@ let () =
           set_state Home));
     end_drawing ()
   done;
+  unload_texture background_texture;
 
   close_window ()
