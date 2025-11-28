@@ -127,4 +127,4 @@ let run_shop () =
     draw_shop_card
       Shop.get_shop_inventory.(get_index !current_click_x !current_click_y);
   process_click ();
-  if is_key_pressed Key.H then GameState.set_state Home
+  if is_key_pressed Key.P then GameState.set_state PetCare

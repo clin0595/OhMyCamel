@@ -43,14 +43,29 @@ let random_target x y =
   | 1 -> { med_target with location = Vector2.create x y }
   | _ -> { hard_target with location = Vector2.create x y }
 
-let generate_target () =
-  if !spawn_timer >= !spawn_interval then (
-    let target_x = float_of_int (200 + Random.int 901) in
-    let target_y = float_of_int (200 + Random.int 401) in
+let random_location () =
+  let target_x = float_of_int (200 + Random.int 901) in
+  let target_y = float_of_int (200 + Random.int 401) in
+  (target_x, target_y)
 
-    let new_target = random_target target_x target_y in
-    current_targets := new_target :: !current_targets;
-    spawn_timer := 0.0)
+let rec check_overlap target_lst new_target =
+  match target_lst with
+  | [] -> false
+  | h :: t ->
+      if
+        check_collision_circles h.location h.radius new_target.location
+          new_target.radius
+      then true
+      else check_overlap t new_target
+
+let rec generate_target () =
+  if !spawn_timer >= !spawn_interval then
+    let new_target_loc = random_location () in
+    let new_target = random_target (fst new_target_loc) (snd new_target_loc) in
+    if not (check_overlap !current_targets new_target) then (
+      current_targets := new_target :: !current_targets;
+      spawn_timer := 0.0)
+    else generate_target ()
 
 let rec check_for_collision target_lst =
   match target_lst with
@@ -145,6 +160,7 @@ let game_over () =
     life := 5;
     current_targets := [];
     combo := 0;
+    ClickingGame.process_end_game ();
     ClickingGame.reset_score ()
   in
   draw_text "Game Over" 260 300 40 Color.darkgray;
