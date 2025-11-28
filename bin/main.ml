@@ -41,6 +41,7 @@ let () =
   ShopState.load ();
   NumberGameState.load ();
   ClickingGameState.load ();
+  CamelGameState.load ();
   while not (window_should_close ()) do
     begin_drawing ();
     clear_background Color.raywhite;

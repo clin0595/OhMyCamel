@@ -35,7 +35,7 @@ type game_info = {
 (** [initial_game_info ()] initializes the game state for the camel game. *)
 let initial_game_info () =
   {
-    camel = { x = 140.; y = 430.; velocity = 0.; on_ground = true };
+    camel = { x = 140.; y = 400.; velocity = 0.; on_ground = true };
     score = 0;
     game_over = false;
     obstacles = ref [];
@@ -59,12 +59,12 @@ let game_duration = 30.0
 let gravity = 0.7
 
 (** [ground_y] represents the y-coordinate of the ground *)
-let ground_y = 450.0
+let ground_y = 400.0
 
 (** [make_obstacle width height] creates a new obstacle with the given width and
     height at the starting x position. *)
 let make_obstacle width height =
-  { x = 1500.0; y = ground_y; width; height; speed = 7.0 }
+  { x = 1500.0; y = 420.0; width; height; speed = 7.0 }
 
 (** [camel_jump camel] makes the camel jump if it is on the ground *)
 let camel_jump camel =
