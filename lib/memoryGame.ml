@@ -4,7 +4,10 @@ type card = {
   matched : bool;
 }
 
-type t = { grid : card array array }
+type t = {
+  grid : card array array;
+  first_pair : (int * int) option;
+}
 
 let () = Random.self_init ()
 let size_of_grid = 4
@@ -39,7 +42,7 @@ let init () =
   Random.self_init ();
   let cards = List.init (size_of_grid * 2) (fun i -> i) in
   let pairs_in_grid = cards @ cards |> shuffle_cards in
-  { grid = grid_of_list pairs_in_grid }
+  { grid = grid_of_list pairs_in_grid; first_pair = None }
 
 let get_card row col state = state.grid.(row).(col)
 
@@ -52,3 +55,34 @@ let determine_win state =
     done
   done;
   !matched_all
+
+let flip (row, col) state =
+  let card = state.grid.(row).(col) in
+  if card.flipped || card.matched then (state, None)
+  else
+    let grid = Array.map Array.copy state.grid in
+    grid.(row).(col) <- { card with flipped = true };
+    match state.first_pair with
+    | None -> ({ grid; first_pair = Some (row, col) }, None)
+    | Some (r, c) ->
+        let card1 = grid.(row).(col) in
+        let card2 = grid.(r).(c) in
+        if card1.value = card2.value then (
+          grid.(row).(col) <- { card1 with matched = true };
+          grid.(r).(c) <- { card2 with matched = true };
+          ({ grid; first_pair = None }, Some true))
+        else ({ grid; first_pair = None }, Some false)
+
+(* Hide the unmatched cards again *)
+let hide state =
+  let grid = Array.map Array.copy state.grid in
+  for r = 0 to size_of_grid - 1 do
+    for c = 0 to size_of_grid - 1 do
+      let card = grid.(r).(c) in
+      if card.flipped && not card.matched then
+        grid.(r).(c) <- { card with flipped = false }
+    done
+  done;
+  { grid; first_pair = None }
+
+let reset () = init ()
