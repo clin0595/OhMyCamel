@@ -88,7 +88,6 @@ let move_obstacle () =
   let now = Unix.gettimeofday () in
   if now -. !last_spawn_time >= !next_spawn_delay then (
     last_spawn_time := now;
-    (* Pick a new random delay between 1.0 and 4.0 seconds *)
     next_spawn_delay := 1.0 +. Random.float 2.0;
     true)
   else false
@@ -118,9 +117,6 @@ let pause_timer () =
 
 (** [reset_timer ()] resets the timer for a new game *)
 let reset_timer () = game_paused_time := None
-
-(** [get_coins_earned ()] returns the coins earned based on elapsed time *)
-let get_coins_earned () = int_of_float (get_elapsed_time ())
 
 (** [game_won ()] returns true if the timer has reached zero *)
 let game_won () = get_remaining_time () <= 0.0
