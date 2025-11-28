@@ -63,6 +63,7 @@ let state_of_game action pet_message message =
   if is_key_pressed Key.S then GameState.set_state Shop;
   if is_key_pressed Key.C then GameState.set_state ClickingGame;
   if is_key_pressed Key.J then GameState.set_state CamelGame;
+  if is_key_pressed Key.M then GameState.set_state MatchingGame;
   if is_key_pressed Key.H then (
     GameState.set_state Home;
     message := "");
