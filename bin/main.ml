@@ -40,7 +40,7 @@ let () =
   let pet_message = ref "" in
   ShopState.load ();
   NumberGameState.load ();
-
+  ClickingGameState.load ();
   while not (window_should_close ()) do
     begin_drawing ();
     clear_background Color.raywhite;

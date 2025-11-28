@@ -24,13 +24,20 @@ let time = ref 0.
 let spawn_timer = ref 0.
 let spawn_interval = ref 1.
 let life = ref 5
+let bg_tex : Texture.t option ref = ref None
+
+let load () =
+  let bg_image = load_image "assets/target_game_bg.png" in
+  let bg_image_tex = load_texture_from_image bg_image in
+  unload_image bg_image;
+  bg_tex := Some bg_image_tex
 
 let make_target point radius life =
   { point; location = Vector2.create 0. 0.; radius; life; clicked = false }
 
-let hard_target = make_target 100 30. 2.
-let med_target = make_target 50 50. 3.
-let easy_target = make_target 20 70. 4.
+let hard_target = make_target 100 30. 1.
+let med_target = make_target 50 50. 2.
+let easy_target = make_target 20 70. 3.
 let current_targets = ref []
 let current_state = ref Menu
 let point_click = ref (Vector2.create 0. 0.)
@@ -104,13 +111,25 @@ let remove_dead_targets () =
         t.life > 0.)
       !current_targets
 
+let draw_target t =
+  let circle r color =
+    draw_circle
+      (int_of_float (Vector2.x t.location))
+      (int_of_float (Vector2.y t.location))
+      r color
+  in
+  circle t.radius Color.white;
+  circle (t.radius -. 5.0) Color.pink;
+  draw_ring
+    (Vector2.create (Vector2.x t.location) (Vector2.y t.location))
+    (t.radius +. (t.life *. 15.0))
+    (t.radius -. 6.0 +. (t.life *. 15.0))
+    0.0 360.0 48 Color.pink
+
 let process_targets () =
   List.iter
     (fun t ->
-      draw_circle
-        (int_of_float (Vector2.x t.location))
-        (int_of_float (Vector2.y t.location))
-        t.radius Color.pink;
+      draw_target t;
       t.life <- t.life -. Raylib.get_frame_time ();
       remove_dead_targets ())
     !current_targets
@@ -135,6 +154,14 @@ let main_menu () =
   draw_text "Press Space to Start" 260 420 40 Color.darkgray;
   if is_key_pressed Key.Space then current_state := Ongoing
 
+let draw_healthbar () =
+  let health_color =
+    if !life > 3 then Color.green
+    else if !life > 1 then Color.yellow
+    else Color.red
+  in
+  draw_rectangle 0 0 (260 * !life) 10 health_color
+
 let game_play () =
   time := !time +. Raylib.get_frame_time ();
   if !time > 5. then (
@@ -142,9 +169,11 @@ let game_play () =
     time := 0.);
   spawn_timer := !spawn_timer +. Raylib.get_frame_time ();
   print_float !spawn_timer;
+  draw_texture (Option.get !bg_tex) 0 0 Color.white;
   draw_text
     ("Score: " ^ string_of_int (ClickingGame.get_score ()))
-    60 60 30 Color.black;
+    60 60 50 Color.white;
+  draw_healthbar ();
   generate_target ();
   process_targets ();
   process_click ();
