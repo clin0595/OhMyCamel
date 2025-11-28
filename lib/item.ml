@@ -22,8 +22,8 @@ let item_type_from_string = function
 
 let string_from_item_type = function
   | Food -> "a food item"
-  | Entertainment -> "an entertainment item"
-  | Tool -> "a tool item"
+  | Entertainment -> "a toy item"
+  | Tool -> "a cleaning item"
   | Other -> ""
 
 let init lst =

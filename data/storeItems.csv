@@ -1,9 +1,9 @@
-food, Temp Name1, 0, 0 , 0 , 0, assets/Temp_Image.png
-food, Temp Name2, 0, 0 , 0 , 0, assets/Temp_Image.png
-food, Temp Name3, 0, 0 , 0 , 0, assets/Temp_Image.png
-food, Temp Name4, 0, 0 , 0 , 0, assets/Temp_Image.png
-food, Temp Name5, 0, 0 , 0 , 0, assets/Temp_Image.png
-food, Temp Name6, 0, 0 , 0 , 0, assets/Temp_Image.png
-food, Temp Name7, 0, 0 , 0 , 0, assets/Temp_Image.png
-food, Temp Name8, 0, 0 , 0 , 0, assets/Temp_Image.png
-food, Temp Name9, 0, 0 , 0 , 0, assets/Temp_Image.png
+food, Cactus stick kebab, 15, 10, 5, 0, assets/items/Kebab.png
+food, Saltbush salad, 8,5 ,2 , 0, assets/items/Salad.png
+food, Prickly pie, 18, 10 , 10 , 0, assets/items/Prickly_pie.png
+food, Cactus pudding, 10, 5 , 10 , 0, assets/items/Pudding.png
+food, Berry good salad, 10, 8 , 8 , 0, assets/items/Berries.png
+entertainment, Cactus Plushie, 10, 0 , 15 , 0, assets/items/Plushie.png
+entertainment, Crushble log, 8, 0 , 10 , 0, assets/items/log.png
+tool, Toothbrush, 10, 0 , 0 , 8, assets/items/toothbrush.png
+tool, Soap, 18, 0 , 0, 15, assets/items/soap.png
