@@ -36,12 +36,14 @@ let pet_game_run pet day actions_remaining pet_message =
   draw_text "2" 280 360 20 Color.brown;
   draw_text "Clean (+10 Hygiene)" 60 400 20 Color.darkgray;
   draw_text "3" 280 400 20 Color.brown;
-  draw_text "Jumping Camel" 60 440 20 Color.darkgray;
-  draw_text "J" 280 440 20 Color.brown;
-  draw_text "Number Game" 60 480 20 Color.darkgray;
-  draw_text "N" 280 480 20 Color.brown;
-  draw_text "Clicking Game" 60 520 20 Color.darkgray;
-  draw_text "C" 280 520 20 Color.brown
+  draw_text "Matching Game" 60 460 20 Color.darkgray;
+  draw_text "M" 280 460 20 Color.brown;
+  draw_text "Jumping Camel" 60 500 20 Color.darkgray;
+  draw_text "J" 280 500 20 Color.brown;
+  draw_text "Number Game" 60 540 20 Color.darkgray;
+  draw_text "N" 280 540 20 Color.brown;
+  draw_text "Clicking Game" 60 580 20 Color.darkgray;
+  draw_text "C" 280 580 20 Color.brown
 
 let stats_of_key action pet_message =
   if is_key_pressed Key.One then (

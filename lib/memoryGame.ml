@@ -10,7 +10,9 @@ type t = {
 }
 
 let () = Random.self_init ()
+let attempts = ref 0
 let size_of_grid = 4
+let reward_given = ref false
 
 (* lst is the list of cards avaliable, since this is a four by four grid there
    are 8 unique cards *)
@@ -45,6 +47,7 @@ let init () =
   { grid = grid_of_list pairs_in_grid; first_pair = None }
 
 let get_card row col state = state.grid.(row).(col)
+let get_attempts () = !attempts
 
 let determine_win state =
   let len = size_of_grid in
@@ -55,6 +58,13 @@ let determine_win state =
     done
   done;
   !matched_all
+
+let determine_coins () =
+  if !attempts == 8 then 30
+  else if !attempts <= 12 then 15
+  else if !attempts <= 16 then 10
+  else if !attempts <= 25 then 5
+  else 2
 
 let flip (row, col) state =
   let card = state.grid.(row).(col) in
@@ -67,6 +77,7 @@ let flip (row, col) state =
     | Some (r, c) ->
         let card1 = grid.(row).(col) in
         let card2 = grid.(r).(c) in
+        attempts := !attempts + 1;
         if card1.value = card2.value then (
           grid.(row).(col) <- { card1 with matched = true };
           grid.(r).(c) <- { card2 with matched = true };
@@ -85,4 +96,6 @@ let hide state =
   done;
   { grid; first_pair = None }
 
-let reset () = init ()
+let reset () =
+  attempts := 0;
+  init ()
