@@ -6,6 +6,7 @@ type t =
   | PetCare
   | GameOver
   | CamelGame
+  | MatchingGame
 
 let current_state = ref Home
 let get_state () = !current_state

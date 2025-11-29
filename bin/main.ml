@@ -38,9 +38,13 @@ let () =
 
   let message = ref "" in
   let pet_message = ref "" in
+  let memory_state = ref (MemoryGame.init ()) in
+  MemoryGameState.load_textures ();
   ShopState.load ();
   NumberGameState.load ();
   ClickingGameState.load ();
+  CamelGameState.load ();
+
   while not (window_should_close ()) do
     begin_drawing ();
     clear_background Color.raywhite;
@@ -65,6 +69,7 @@ let () =
         draw_texture pet_sim_texture 0 0 Color.white;
         PetGameState.pet_game_run pet day actions_remaining pet_message;
         PetGameState.state_of_game action pet_message message
+    | MatchingGame -> MemoryGameState.run_frame memory_state
     | GameOver ->
         draw_text "GAME OVER" 300 150 40 Color.red;
         draw_text "Your pet has died!." 250 200 20 Color.darkgray;

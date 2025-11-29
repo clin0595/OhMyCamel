@@ -35,7 +35,7 @@ type game_info = {
 (** [initial_game_info ()] initializes the game state for the camel game. *)
 let initial_game_info () =
   {
-    camel = { x = 140.; y = 430.; velocity = 0.; on_ground = true };
+    camel = { x = 140.; y = 400.; velocity = 0.; on_ground = true };
     score = 0;
     game_over = false;
     obstacles = ref [];
@@ -59,12 +59,12 @@ let game_duration = 30.0
 let gravity = 0.7
 
 (** [ground_y] represents the y-coordinate of the ground *)
-let ground_y = 450.0
+let ground_y = 400.0
 
 (** [make_obstacle width height] creates a new obstacle with the given width and
     height at the starting x position. *)
 let make_obstacle width height =
-  { x = 1500.0; y = ground_y; width; height; speed = 7.0 }
+  { x = 1500.0; y = 420.0; width; height; speed = 7.0 }
 
 (** [camel_jump camel] makes the camel jump if it is on the ground *)
 let camel_jump camel =
@@ -88,7 +88,6 @@ let move_obstacle () =
   let now = Unix.gettimeofday () in
   if now -. !last_spawn_time >= !next_spawn_delay then (
     last_spawn_time := now;
-    (* Pick a new random delay between 1.0 and 4.0 seconds *)
     next_spawn_delay := 1.0 +. Random.float 2.0;
     true)
   else false
@@ -118,9 +117,6 @@ let pause_timer () =
 
 (** [reset_timer ()] resets the timer for a new game *)
 let reset_timer () = game_paused_time := None
-
-(** [get_coins_earned ()] returns the coins earned based on elapsed time *)
-let get_coins_earned () = int_of_float (get_elapsed_time ())
 
 (** [game_won ()] returns true if the timer has reached zero *)
 let game_won () = get_remaining_time () <= 0.0

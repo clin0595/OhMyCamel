@@ -59,9 +59,6 @@ val pause_timer : unit -> unit
 val reset_timer : unit -> unit
 (** [reset_timer ()] resets the timer for a new game *)
 
-val get_coins_earned : unit -> int
-(** [get_coins_earned ()] returns the coins earned based on elapsed time *)
-
 val game_won : unit -> bool
 (** [game_won ()] returns true if the timer has reached zero *)
 
