@@ -30,20 +30,24 @@ let action action =
     && action <> Pet_state.MyCamel.PlayNumberGame
   then end_turn ()
 
+let load_states () =
+  MemoryGameState.load_textures ();
+  ShopState.load ();
+  NumberGameState.load ();
+  ClickingGameState.load ();
+  CamelGameState.load ()
+
 let () =
   init_window 1300 800 "Camel Pet Simulator";
   set_target_fps 60;
   let home_texture = load_texture "assets/Home_Page.png" in
+  let game_over_texture = load_texture "assets/game_over.png" in
   let pet_sim_texture = load_texture "assets/pet_sim.png" in
 
   let message = ref "" in
   let pet_message = ref "" in
   let memory_state = ref (MemoryGame.init ()) in
-  MemoryGameState.load_textures ();
-  ShopState.load ();
-  NumberGameState.load ();
-  ClickingGameState.load ();
-  CamelGameState.load ();
+  load_states ();
 
   while not (window_should_close ()) do
     begin_drawing ();
@@ -71,12 +75,10 @@ let () =
         PetGameState.state_of_game action pet_message message
     | MatchingGame -> MemoryGameState.run_frame memory_state
     | GameOver ->
-        draw_text "GAME OVER" 300 150 40 Color.red;
-        draw_text "Your pet has died!." 250 200 20 Color.darkgray;
+        draw_texture game_over_texture 0 0 Color.white;
         draw_text
-          ("Survived Days: " ^ string_of_int !day)
-          300 240 20 Color.darkgray;
-        draw_text "Press R to Restart" 280 280 20 Color.darkgray;
+          ("Survived Days: " ^ string_of_int !day ^ "\nPress R to Restart")
+          750 620 30 Color.darkgray;
         if is_key_pressed Key.R then (
           pet := Pet_state.MyCamel.create "Camel";
           actions_remaining := 2;
@@ -86,5 +88,6 @@ let () =
   done;
   unload_texture home_texture;
   unload_texture pet_sim_texture;
+  unload_texture game_over_texture;
 
   close_window ()

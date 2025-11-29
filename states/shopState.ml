@@ -10,6 +10,9 @@ type state =
 (**[current_state] is current state of the shop.*)
 let current_state = ref Menu
 
+(** [bg_texture] stores the background texture *)
+let bg_texture = ref None
+
 (**[item_images] is an array of the textures of the imported item images*)
 let item_images = ref [||]
 
@@ -32,6 +35,10 @@ let current_click_x = ref 0
 let current_click_y = ref 0
 
 let load () =
+  let bg_img = load_image "assets/store_bg.png" in
+  bg_texture := Some (load_texture_from_image bg_img);
+  unload_image bg_img;
+
   item_images :=
     Array.map
       (fun item ->
@@ -67,19 +74,18 @@ let draw_shop_card item =
 
 (**[draw_balance] draws balance onto view*)
 let draw_balance () =
-  draw_rectangle 50 50 100 50 Color.pink;
-  draw_text ("$" ^ string_of_int (Inventory.getBalance ())) 60 60 30 Color.black
+  draw_text ("$" ^ string_of_int (Inventory.getBalance ())) 60 65 30 Color.black
 
 (**[draw_items] draws the item textures onto view*)
 let draw_items () =
   Array.iteri
     (fun i tex ->
-      draw_texture tex (405 + (i mod 3 * 170)) (155 + (i / 3 * 170)) Color.white;
+      draw_texture tex (405 + (i mod 3 * 170)) (240 + (i / 3 * 170)) Color.white;
       Array.set item_boxes i
         (Rectangle.create
            (405. +. (float_of_int (i mod 3) *. 170.))
-           (155. +. (float_of_int (i / 3) *. 170.))
-           150. 150.))
+           (240. +. (float_of_int (i / 3) *. 170.))
+           150. 300.))
     !item_images
 
 (**[get_index x y] returns the corresponding item index in the shop inventory
@@ -121,6 +127,9 @@ let process_click () =
           with Inventory.TooPoor -> print_endline "no money"))
 
 let run_shop () =
+  (match !bg_texture with
+  | Some tex -> draw_texture tex 0 0 Color.white
+  | None -> ());
   draw_balance ();
   draw_items ();
   if !current_state <> Menu then

@@ -7,8 +7,14 @@ let camel_texture = ref None
 (** [cactus_texture] stores the loaded cactus image texture *)
 let cactus_texture = ref None
 
+(** [bg_texture] stores the background texture *)
+let bg_texture = ref None
+
 (** [load] loads required images *)
 let load () =
+  let bg_img = load_image "assets/Jumping_bg.png" in
+  bg_texture := Some (load_texture_from_image bg_img);
+  unload_image bg_img;
   let camel_img = load_image "assets/camel_image.png" in
   camel_texture := Some (load_texture_from_image camel_img);
   unload_image camel_img;
@@ -19,8 +25,10 @@ let load () =
 
 (** [draw_background ()] draws the background for the camel game *)
 let draw_background () =
-  draw_rectangle 0 0 1300 800 Color.blue;
-  draw_rectangle 0 470 1300 350 Color.gold;
+  (match !bg_texture with
+  | Some tex -> draw_texture tex 0 0 Color.white
+  | None -> ());
+
   draw_text "Jumping Camel" 500 50 40 Color.black;
   draw_text "Press SPACE to jump" 900 50 30 Color.darkgray
 

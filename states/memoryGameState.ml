@@ -10,9 +10,12 @@ let board_y = 110
 let card_x col = board_x + (col * (card_width + padding))
 let card_y row = board_y + (row * (card_height + padding))
 let back_texture = ref None
+let bg_texture = ref None
 let card_textures = ref [||]
 
 let load_textures () =
+  bg_texture := Some (load_texture "assets/match_bg.png");
+
   back_texture := Some (load_texture "assets/cards/back.png");
 
   let names =
@@ -33,6 +36,8 @@ let load_textures () =
       names
 
 let unload_textures () =
+  Option.iter unload_texture !bg_texture;
+  bg_texture := None;
   Option.iter unload_texture !back_texture;
   Array.iter unload_texture !card_textures
 
@@ -58,9 +63,29 @@ let draw_card row col (card : MemoryGame.card) =
 
 let cooldown = ref 0
 
+let mouse_pressed state =
+  if is_mouse_button_pressed MouseButton.Left && !cooldown = 0 then
+    let mx = get_mouse_x () in
+    let my = get_mouse_y () in
+    for r = 0 to MemoryGame.size_of_grid - 1 do
+      for c = 0 to MemoryGame.size_of_grid - 1 do
+        let x = card_x c in
+        let y = card_y r in
+        if mx >= x && mx <= x + card_width && my >= y && my <= y + card_height
+        then (
+          let new_state, result = MemoryGame.flip (r, c) !state in
+          state := new_state;
+          match result with
+          | Some true -> cooldown := 15
+          | Some false -> cooldown := 25
+          | None -> ())
+      done
+    done
+
 let run_frame (state : MemoryGame.t ref) =
-  let bg_texture = load_texture "assets/match_bg.png" in
-  draw_texture bg_texture 0 0 Color.white;
+  (match !bg_texture with
+  | Some tex -> draw_texture tex 0 0 Color.white
+  | None -> ());
 
   if !cooldown > 0 then (
     cooldown := !cooldown - 1;
@@ -78,23 +103,7 @@ let run_frame (state : MemoryGame.t ref) =
     done
   done;
 
-  (if is_mouse_button_pressed MouseButton.Left && !cooldown = 0 then
-     let mx = get_mouse_x () in
-     let my = get_mouse_y () in
-     for r = 0 to MemoryGame.size_of_grid - 1 do
-       for c = 0 to MemoryGame.size_of_grid - 1 do
-         let x = card_x c in
-         let y = card_y r in
-         if mx >= x && mx <= x + card_width && my >= y && my <= y + card_height
-         then (
-           let new_state, result = MemoryGame.flip (r, c) !state in
-           state := new_state;
-           match result with
-           | Some true -> cooldown := 15
-           | Some false -> cooldown := 25
-           | None -> ())
-       done
-     done);
+  mouse_pressed state;
 
   if is_key_pressed Key.R || is_key_pressed Key.P then
     state := MemoryGame.reset ();
