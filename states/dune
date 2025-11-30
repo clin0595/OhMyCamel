@@ -1,3 +1,4 @@
 (library
  (name states)
- (libraries raylib game_logic))
+ (libraries raylib game_logic)
+ (preprocess (pps bisect_ppx)))
