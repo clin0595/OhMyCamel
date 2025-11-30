@@ -1,7 +1,7 @@
 type t =
   | Home
   | NumberGame
-  | ClickingGame
+  | TargetGame
   | Shop
   | PetCare
   | GameOver

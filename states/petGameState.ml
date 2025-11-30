@@ -42,8 +42,8 @@ let pet_game_run pet day actions_remaining pet_message =
   draw_text "J" 280 500 20 Color.brown;
   draw_text "Number Game" 60 540 20 Color.darkgray;
   draw_text "N" 280 540 20 Color.brown;
-  draw_text "Clicking Game" 60 580 20 Color.darkgray;
-  draw_text "C" 280 580 20 Color.brown
+  draw_text "Dune!" 60 580 20 Color.darkgray;
+  draw_text "D" 280 580 20 Color.brown
 
 let stats_of_key action pet_message =
   if is_key_pressed Key.One then (
@@ -63,7 +63,7 @@ let state_of_game action pet_message message =
     GameState.set_state NumberGame;
     message := "");
   if is_key_pressed Key.S then GameState.set_state Shop;
-  if is_key_pressed Key.C then GameState.set_state ClickingGame;
+  if is_key_pressed Key.D then GameState.set_state TargetGame;
   if is_key_pressed Key.J then GameState.set_state CamelGame;
   if is_key_pressed Key.M then GameState.set_state MatchingGame;
   if is_key_pressed Key.H then (

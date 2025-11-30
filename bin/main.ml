@@ -34,7 +34,7 @@ let load_states () =
   MemoryGameState.load_textures ();
   ShopState.load ();
   NumberGameState.load ();
-  ClickingGameState.load ();
+  TargetGameState.load ();
   CamelGameState.load ()
 
 let () =
@@ -68,7 +68,7 @@ let () =
     | CamelGame -> CamelGameState.camel_game_run ()
     (* Put Shop graphics here *)
     | Shop -> ShopState.run_shop ()
-    | ClickingGame -> ClickingGameState.run_game ()
+    | TargetGame -> TargetGameState.run_game ()
     | PetCare ->
         draw_texture pet_sim_texture 0 0 Color.white;
         PetGameState.pet_game_run pet day actions_remaining pet_message;
