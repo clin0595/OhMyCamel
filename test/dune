@@ -1,5 +1,2 @@
 (test
- (name test_CS3110_Final_Project)
- (libraries ounit2 game_logic)
-  (instrumentation (backend bisect_ppx)))
-
+ (name test_CS3110_Final_Project))
