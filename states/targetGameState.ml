@@ -2,12 +2,23 @@ open Raylib
 open Game_logic
 open TargetGame
 
+(**[bg_tex] is the background texture*)
 let bg_tex : Texture.t option ref = ref None
+
+(**[up_arrow_tex] is the up arrow texture*)
 let up_arrow_tex : Texture.t option ref = ref None
+
+(**[down_arrow_tex] is the down arrow texture*)
 let down_arrow_tex : Texture.t option ref = ref None
+
+(**[right_arrow_tex] is the right arrow texture*)
 let right_arrow_tex : Texture.t option ref = ref None
+
+(**[left_arrow_tex] is the left arrow texture*)
 let left_arrow_tex : Texture.t option ref = ref None
 
+(**[load_helper image_path bind] loads the texture from the image given by
+   [image_path] and binds it to [bind]*)
 let load_helper image_path bind =
   let image = load_image image_path in
   let tex = load_texture_from_image image in
@@ -22,6 +33,7 @@ let load () =
   load_helper "assets/target_game/left_arrow.png" left_arrow_tex;
   load_helper "assets/target_game/right_arrow.png" right_arrow_tex
 
+(**[draw_arrow direction x y] draws the arrow of [direction] onto view at (x,y)*)
 let draw_arrow direction x y =
   let draw_arrow tex = draw_texture (Option.get !tex) x y Color.white in
   match direction with
@@ -30,6 +42,7 @@ let draw_arrow direction x y =
   | Left -> draw_arrow left_arrow_tex
   | Right -> draw_arrow right_arrow_tex
 
+(**[draw_target t] draws target [t] onto view*)
 let draw_target t =
   let circle r color =
     draw_circle
@@ -54,9 +67,11 @@ let draw_target t =
         (int_of_float (Vector2.x t.location -. t.radius))
         (int_of_float (Vector2.y t.location -. t.radius))
 
+(**[draw_targets_to_view] draws all active targets onto view*)
 let draw_targets_to_view () =
   List.iter (fun t -> draw_target t) (get_current_targets ())
 
+(**[draw_combos] draws all active combos onto view*)
 let draw_combos () =
   List.iter
     (fun c ->
@@ -67,6 +82,7 @@ let draw_combos () =
       c.remaining_time <- c.remaining_time -. Raylib.get_frame_time ())
     (get_current_combos ())
 
+(**[main_menu] draws the main menu onto view*)
 let main_menu () =
   clear_background Color.black;
   let click_target =
@@ -89,6 +105,7 @@ let main_menu () =
   draw_text "Press space to start" 160 625 40 Color.white;
   if Raylib.is_key_pressed Raylib.Key.Space then set_state Ongoing
 
+(**[draw_healthbar] draws the health bar onto view*)
 let draw_healthbar () =
   let health_color =
     if get_remaining_lives () > 3 then Color.green
@@ -97,6 +114,10 @@ let draw_healthbar () =
   in
   draw_rectangle 0 0 (260 * get_remaining_lives ()) 10 health_color
 
+(**[process_click] processes the players click inputs based on whether the click
+   is a click or a release. If the player released the left mouse button, the
+   players click point and release point will be used to detect whether a flick
+   is made and check whether a target has been successfully hit.*)
 let process_click () =
   if Raylib.is_mouse_button_pressed Raylib.MouseButton.Left then set_click Click;
   if Raylib.is_mouse_button_down Raylib.MouseButton.Left then set_click Release;
@@ -104,6 +125,9 @@ let process_click () =
     let flick = detect_flick () in
     check_success_targets (get_current_targets ()) flick
 
+(**[game_play] runs the core game, generating and remove targets and combos from
+   view, and processing user inputs. If the user runs out of lives, the game's
+   state is switched to [EndGame]*)
 let game_play () =
   adjust_spawn_time ();
   draw_texture (Option.get !bg_tex) 0 0 Color.white;
@@ -116,20 +140,22 @@ let game_play () =
   remove_dead_targets ();
   remove_faded_combo ();
   draw_combos ();
-  if get_remaining_lives () <= 0 then set_state EndGame;
-  if get_state () = EndGame then generate_target ()
+  if get_remaining_lives () <= 0 then set_state EndGame
 
+(**[game_over] draws the game over screen on to view, displaying the amount of
+   coins earned.*)
 let game_over () =
   draw_texture (Option.get !bg_tex) 0 0 Color.white;
   draw_text "Game Over" 260 250 100 Color.white;
   draw_text
     ("You earned " ^ string_of_int (calculate_earnings ()) ^ " coins!")
     260 400 50 Color.white;
-  draw_text "Press P to return Home" 260 515 50 Color.white;
-  if Raylib.is_key_pressed Raylib.Key.P then reset_game ()
+  draw_text "Press P to return Home" 260 515 50 Color.white
 
 let run_game () =
   if get_state () = Menu then main_menu ();
   if get_state () = Ongoing then game_play ();
   if get_state () = EndGame then game_over ();
-  if is_key_pressed Key.P then GameState.set_state PetCare
+  if is_key_pressed Key.P then (
+    reset_game ();
+    GameState.set_state PetCare)
