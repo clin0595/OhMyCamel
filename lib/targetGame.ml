@@ -41,6 +41,7 @@ type game_state = {
   mutable current_combos : combo list;
 }
 
+(**[current_state] is the current [game_state] of the game*)
 let current_state =
   {
     score = 0;
@@ -56,8 +57,24 @@ let current_state =
     current_combos = [];
   }
 
+(**[flick_threshold] is the minimum speed at which the mouse must reach to be
+   registered as a flick*)
 let flick_threshold = 2500.0
 
+(**[change_threshold] is the minimum change in x or y for a flick to be
+   registered*)
+let change_threshold = 20.
+
+(**[minimum_spawn_interval] is the shortest amount of time the interval between
+   each target spawn can be*)
+let minimum_spawn_interval = 0.6
+
+(**[time_before_interval_deduction] is the amount of time that must pass before
+   the target spawn interval is decreased*)
+let time_before_interval_deduction = 5.
+
+(**[make_flick_target direction] creates a new flick target with the flick
+   direction of [direction]*)
 let make_flick_target direction =
   {
     point = 100;
@@ -68,6 +85,8 @@ let make_flick_target direction =
     clicked = false;
   }
 
+(**[make_click_target point radius life] creates a new click target worth
+   [point] points with a radius of [radius], a life of [life]*)
 let make_click_target point radius life =
   {
     point;
@@ -78,14 +97,27 @@ let make_click_target point radius life =
     clicked = false;
   }
 
+(**[hard_target] is a 100 point target of radius 30 and a life of 2*)
 let hard_target = make_click_target 100 30. 2.
+
 let med_target = make_click_target 50 50. 3.
+
+(**[easy_target] is a 20 point target of radius 70 and a life of 4*)
 let easy_target = make_click_target 20 70. 4.
+
+(**[left_flick] is a flick target with the flick direction [Left]*)
 let left_flick = make_flick_target Left
+
 let right_flick = make_flick_target Right
+
+(**[up_flick] is a flick target with the flick direction [Up]*)
 let up_flick = make_flick_target Up
+
+(**[down_flick] is a flick target with the flick direction [Down]*)
 let down_flick = make_flick_target Down
 
+(**[random_target x y] returns a random click or flick target with a center at
+   (x,y)*)
 let random_target x y =
   let random_click_target () =
     let random_target = Random.int 3 in
@@ -108,11 +140,14 @@ let random_target x y =
   | 1 -> random_click_target ()
   | _ -> random_flick_target ()
 
+(**[random_location] returns a random location*)
 let random_location () =
   let target_x = float_of_int (200 + Random.int 901) in
   let target_y = float_of_int (200 + Random.int 401) in
   (target_x, target_y)
 
+(**[check_overlap target_lst new_target] returns [true] if [new_target] over
+   laps with an active target, [false] otherwise*)
 let rec check_overlap target_lst new_target =
   match target_lst with
   | [] -> false
@@ -122,6 +157,38 @@ let rec check_overlap target_lst new_target =
           new_target.radius
       then true
       else check_overlap t new_target
+
+let detect_flick () =
+  let dx =
+    Raylib.Vector2.x current_state.release_click
+    -. Raylib.Vector2.x current_state.point_click
+  in
+  let dy =
+    Raylib.Vector2.y current_state.release_click
+    -. Raylib.Vector2.y current_state.point_click
+  in
+  if abs_float dx > change_threshold || abs_float dy > change_threshold then
+    let dist = sqrt ((dx *. dx) +. (dy *. dy)) in
+    let dt = Raylib.get_frame_time () in
+    let speed = dist /. dt in
+    if dt = 0. then None
+    else if speed > flick_threshold then
+      let x_flick = if dx > 0. then Some Right else Some Left in
+      let y_flick = if dy > 0. then Some Down else Some Up in
+      if abs_float dx > abs_float dy then x_flick else y_flick
+    else None
+  else None
+
+let set_click click =
+  if current_state.state = Ongoing then
+    let new_click =
+      Raylib.Vector2.create
+        (float_of_int (Raylib.get_mouse_x ()))
+        (float_of_int (Raylib.get_mouse_y ()))
+    in
+    match click with
+    | Click -> current_state.point_click <- new_click
+    | Release -> current_state.release_click <- new_click
 
 let rec generate_target () =
   if current_state.spawn_timer >= current_state.spawn_interval then
@@ -137,27 +204,6 @@ let process_targets () =
   List.iter
     (fun t -> t.life <- t.life -. Raylib.get_frame_time ())
     current_state.current_targets
-
-let detect_flick () =
-  let dx =
-    Raylib.Vector2.x current_state.release_click
-    -. Raylib.Vector2.x current_state.point_click
-  in
-  let dy =
-    Raylib.Vector2.y current_state.release_click
-    -. Raylib.Vector2.y current_state.point_click
-  in
-  if abs_float dx > 20. || abs_float dy > 20. then
-    let dist = sqrt ((dx *. dx) +. (dy *. dy)) in
-    let dt = Raylib.get_frame_time () in
-    let speed = dist /. dt in
-    if dt = 0. then None
-    else if speed > flick_threshold then
-      let x_flick = if dx > 0. then Some Right else Some Left in
-      let y_flick = if dy > 0. then Some Down else Some Up in
-      if abs_float dx > abs_float dy then x_flick else y_flick
-    else None
-  else None
 
 let rec check_success_targets target_lst flick =
   match target_lst with
@@ -179,19 +225,10 @@ let rec check_success_targets target_lst flick =
           else current_state.combo <- 0
       else check_success_targets t flick
 
-let set_click click =
-  if current_state.state = Ongoing then
-    let new_click =
-      Raylib.Vector2.create
-        (float_of_int (Raylib.get_mouse_x ()))
-        (float_of_int (Raylib.get_mouse_y ()))
-    in
-    match click with
-    | Click -> current_state.point_click <- new_click
-    | Release -> current_state.release_click <- new_click
-
+(**[compute_combo_multiplier] is the score multiplier that increases with combo*)
 let compute_combo_multiplier combo = (float_of_int (combo / 5) *. 0.1) +. 1.0
 
+(**[add_points] adds the total point after multipliers to [score]*)
 let add_points point combo =
   current_state.score <-
     current_state.score
@@ -209,27 +246,28 @@ let remove_dead_targets () =
         t.life > 0.)
       current_state.current_targets
 
+let get_current_combos () = current_state.current_combos
+
 let remove_faded_combo () =
   current_state.current_combos <-
     List.filter (fun c -> c.remaining_time > 0.) current_state.current_combos
 
-let calculate_earnings () = 2 * (1 + (current_state.score / 1000))
 let get_score () = current_state.score
 let get_remaining_lives () = current_state.remaining_lives
 let get_current_targets () = current_state.current_targets
 let get_state () = current_state.state
 let set_state state = current_state.state <- state
-let get_current_combos () = current_state.current_combos
 
 let adjust_spawn_time () =
-  (*Generates target faster as time passes*)
   current_state.time <- current_state.time +. Raylib.get_frame_time ();
-  if current_state.time > 5. then (
-    if current_state.spawn_interval > 0.7 then
+  if current_state.time > time_before_interval_deduction then (
+    if current_state.spawn_interval > minimum_spawn_interval then
       current_state.spawn_interval <- current_state.spawn_interval -. 0.1;
     current_state.time <- 0.);
   current_state.spawn_timer <-
     current_state.spawn_timer +. Raylib.get_frame_time ()
+
+let calculate_earnings () = 2 * (1 + (current_state.score / 1000))
 
 let reset_game () =
   Inventory.earn (calculate_earnings ());

@@ -1,13 +1,20 @@
+(**[state] is the current state of the game*)
 type state =
   | Menu
   | Ongoing
   | EndGame
 
+(**[direction] is the direction in which a flick target has to be flicked*)
 type direction =
   | Left
   | Right
   | Up
   | Down
+
+(**[click_type] is the type of click the user inputs*)
+type click_type =
+  | Click
+  | Release
 
 type target = {
   point : int;
@@ -17,15 +24,13 @@ type target = {
   mutable life : float;
   mutable clicked : bool;
 }
+(**[target] is the target in the game.*)
 
 type combo = {
   number : int;
   mutable remaining_time : float;
 }
-
-type click_type =
-  | Click
-  | Release
+(**[combo] is the combo in the game that is to be drawn to view.*)
 
 type game_state = {
   mutable score : int;
@@ -40,24 +45,66 @@ type game_state = {
   mutable release_click : Raylib.Vector2.t;
   mutable current_combos : combo list;
 }
+(**[game_state] is the current state of the game. It contains info on the
+   current score, combo count, time till the spawn interval is reduced, time
+   till next target spawns, lives, the targets present in the game, the current
+   state, the most recent click and point at which the click was released, and
+   all present combos.*)
 
-val flick_threshold : float
 val med_target : target
+(**[med_target] is a 50 point target of radius 50 and a life of 3*)
+
 val right_flick : target
-val set_click : click_type -> unit
+(**[right_flick] is a flick target with the flick direction [Right]*)
+
 val detect_flick : unit -> direction option
-val check_success_targets : target list -> direction option -> unit
-val add_points : int -> int -> unit
-val calculate_earnings : unit -> int
-val get_score : unit -> int
-val get_remaining_lives : unit -> int
-val get_current_targets : unit -> target list
-val remove_dead_targets : unit -> unit
-val get_state : unit -> state
-val set_state : state -> unit
-val get_current_combos : unit -> combo list
+(**[detect_flick] detects the direction the user is flicking*)
+
+val set_click : click_type -> unit
+(**[set_click click] sets the click to a new Vector*)
+
 val generate_target : unit -> unit
+(**[generate_target] creates a random target*)
+
 val process_targets : unit -> unit
+(**[process_targets] updates all active targets by subtracting some amount of
+   life every frame*)
+
+val check_success_targets : target list -> direction option -> unit
+(**[check_success_targets target_lst flick] checks if a target has been
+   successfully hit*)
+
+val remove_dead_targets : unit -> unit
+(**[remove_dead_targets] removes all active targets with life less than or equal
+   to 0*)
+
+val get_current_combos : unit -> combo list
+(**[get_current_combos] is the list of all active combos*)
+
 val remove_faded_combo : unit -> unit
+(**[remove_faded_combo] removes all active combo with [remaining_time] less than
+   or equal to 0*)
+
+val get_score : unit -> int
+(**[get_score] is the player's current score*)
+
+val get_remaining_lives : unit -> int
+(**[get_remaining_lives] is the player's amount of lives left*)
+
+val get_current_targets : unit -> target list
+(**[get_current_targets] is the list of all active targets*)
+
+val get_state : unit -> state
+(**[get_state] is the current state of the game*)
+
+val set_state : state -> unit
+(**[set_state state] sets the current state of the game to state*)
+
 val adjust_spawn_time : unit -> unit
+(**[adjust_spawn_time] decreased the interval between each target spawn*)
+
+val calculate_earnings : unit -> int
+(**[calculate_earnings] is the amount the player earned*)
+
 val reset_game : unit -> unit
+(**[reset_game] resets the game*)
