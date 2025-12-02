@@ -34,6 +34,23 @@ let current_click_x = ref 0
 (**[current_click_y] is the current y coordinate of most recent item click*)
 let current_click_y = ref 0
 
+(**[shop_area_x] is x coordinate of the top left point of the area containing
+   all the item boxes*)
+let shop_area_x = 405
+
+(**[shop_area_y] is x coordinate of the top left point of the area containing
+   all the item boxes*)
+let shop_area_y = 240
+
+(**[item_card_side] is the side length of each item card*)
+let item_card_side = 150
+
+(**[gap_between_items] is the gap size between each item card*)
+let gap_between_items = 20
+
+(**[next_item_offset] ofset between the top left corner of each item card*)
+let next_item_offset = item_card_side + gap_between_items
+
 let load () =
   let bg_img = load_image "assets/store_bg.png" in
   bg_texture := Some (load_texture_from_image bg_img);
@@ -80,21 +97,31 @@ let draw_balance () =
 let draw_items () =
   Array.iteri
     (fun i tex ->
-      draw_texture tex (405 + (i mod 3 * 170)) (240 + (i / 3 * 170)) Color.white;
+      draw_texture tex
+        (shop_area_x + (i mod 3 * next_item_offset))
+        (shop_area_y + (i / 3 * next_item_offset))
+        Color.white;
       Array.set item_boxes i
         (Rectangle.create
-           (405. +. (float_of_int (i mod 3) *. 170.))
-           (240. +. (float_of_int (i / 3) *. 170.))
+           (float_of_int shop_area_x
+           +. (float_of_int (i mod 3) *. float_of_int next_item_offset))
+           (float_of_int shop_area_y
+           +. (float_of_int (i / 3) *. float_of_int next_item_offset))
            150. 300.))
     !item_images
 
 (**[get_index x y] returns the corresponding item index in the shop inventory
    from the mouse click coordinates*)
 let get_index x y =
-  if x < 405 || x > 915 || y < 155 || y > 665 then 0
+  if
+    x < shop_area_x
+    || x > shop_area_x + (3 * next_item_offset)
+    || y < shop_area_y
+    || y > shop_area_y + (3 * next_item_offset)
+  then 0
   else
-    let col = (x - 405) / 170 in
-    let row = (y - 155) / 170 in
+    let col = (x - shop_area_x) / next_item_offset in
+    let row = (y - shop_area_y) / next_item_offset in
     (row * 3) + col
 
 (**[process_click] processes each mouse click. If the [current_state] is [Menu]
