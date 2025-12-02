@@ -1,4 +1,5 @@
 (library
  (name game_logic)
  (libraries lwt.unix lwt_ppx raylib csv)
-(preprocess (pps lwt_ppx bisect_ppx)))
+(preprocess (pps lwt_ppx))
+(instrumentation (backend bisect_ppx)))
