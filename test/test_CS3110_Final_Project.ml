@@ -8,15 +8,19 @@ let tests =
          ( "NumberGame: initial_game_info sets attempts to 3" >:: fun _ ->
            let initial_info = NumberGame.initial_game_info () in
            assert_equal initial_info.attempts_remaining 3 );
-         ( "NumberGame: correct guess on first try" >:: fun _ ->
+         ( "NumberGame: correct guess on first try should leave 3 attempts \
+            left remaining and award 13 coins"
+         >:: fun _ ->
            let initial_info = NumberGame.initial_game_info () in
            let correct_num = initial_info.correct_number in
            match NumberGame.guess_logic initial_info correct_num with
            | NumberGame.Correct coins ->
-               assert_equal coins (10 + 3);
+               assert_equal coins 13;
                assert_equal initial_info.attempts_remaining 3
            | _ -> assert_failure "Expected Correct result" );
-         ( "NumberGame: correct guess on second try" >:: fun _ ->
+         ( "NumberGame: correct guess on second try should leave 2 attempts \
+            left remaining and award 12 coins"
+         >:: fun _ ->
            let initial_info = NumberGame.initial_game_info () in
            let correct_num = initial_info.correct_number in
            let _ =
@@ -25,10 +29,12 @@ let tests =
            in
            match NumberGame.guess_logic initial_info correct_num with
            | NumberGame.Correct coins ->
-               assert_equal coins (10 + 2);
+               assert_equal coins 12;
                assert_equal initial_info.attempts_remaining 2
            | _ -> assert_failure "Expected Correct result" );
-         ( "NumberGame: incorrect guess first try" >:: fun _ ->
+         ( "NumberGame: incorrect guess first try should leave 1 attempt left \
+            remaining and award 11 coins"
+         >:: fun _ ->
            let initial_info = NumberGame.initial_game_info () in
            let wrong_guess = if initial_info.correct_number = 0 then 5 else 0 in
            match NumberGame.guess_logic initial_info wrong_guess with
@@ -74,14 +80,11 @@ let tests =
          ( "NumberGame: correct number is in valid range" >:: fun _ ->
            for _ = 1 to 10 do
              let initial_info = NumberGame.initial_game_info () in
-             assert_bool
-               (Printf.sprintf "correct_number %d should be in [0,9]"
-                  initial_info.correct_number)
+             assert_equal true
                (initial_info.correct_number >= 0
                && initial_info.correct_number <= 9)
            done );
-         ( "CamelGame: initial_game_info has expected defaults (camel)"
-         >:: fun _ ->
+         ( "CamelGame: initial_game_info has expected defaults" >:: fun _ ->
            let initial_info = CamelGame.initial_game_info () in
            assert_equal 140.0 initial_info.camel.x;
            assert_equal 400.0 initial_info.camel.y;
@@ -92,24 +95,22 @@ let tests =
            match initial_info.game with
            | CamelGame.Playing -> ()
            | _ -> assert_failure "Expected Playing state" );
-         ( "CamelGame: make_obstacle sets starting x and speed (camel)"
-         >:: fun _ ->
+         ( "CamelGame: make_obstacle sets starting x and speed " >:: fun _ ->
            let obst = CamelGame.make_obstacle 50.0 30.0 in
            assert_equal 1500.0 obst.x;
            assert_equal 420.0 obst.y;
            assert_equal 50.0 obst.width;
            assert_equal 30.0 obst.height;
            assert_equal 7.0 obst.speed );
-         ( "CamelGame: move_obstacles moves obstacles left by their speed \
-            (camel)"
+         ( "CamelGame: move_obstacles moves obstacles left by their speed "
          >:: fun _ ->
            let obst = CamelGame.make_obstacle 10.0 10.0 in
            let before = obst.x in
            CamelGame.move_obstacles [ obst ];
-           assert_bool "x decreased" (obst.x < before);
-           assert_bool "moved by speed"
-             (abs_float (before -. obst.x -. obst.speed) < 1e-6) );
-         ( "CamelGame: delete_obstacles removes off-screen obstacles (camel)"
+           assert_equal true (obst.x < before);
+           assert_equal true (abs_float (before -. obst.x -. obst.speed) < 1e-6)
+         );
+         ( "CamelGame: delete_obstacles removes off-screen obstacles"
          >:: fun _ ->
            let on_screen =
              { x = 100.0; y = 420.0; width = 20.0; height = 20.0; speed = 1. }
@@ -121,37 +122,34 @@ let tests =
              CamelGame.delete_obstacles [ on_screen; off_screen ]
            in
            assert_equal 1 (List.length filtered);
-           assert_bool "keeps on-screen"
-             (List.exists (fun o -> o.x = on_screen.x) filtered) );
-         ( "CamelGame: check_collision detects overlapping obstacle (camel)"
+           assert_equal true (List.exists (fun o -> o.x = on_screen.x) filtered)
+         );
+         ( "CamelGame: check_collision detects overlapping obstacles"
          >:: fun _ ->
            let initial_info = CamelGame.initial_game_info () in
            let camel = initial_info.camel in
            let obst =
              { x = 170.; y = 410.; width = 30.; height = 30.; speed = 5. }
            in
-           assert_bool "collision reported"
-             (CamelGame.check_collision camel [ obst ]) );
-         ( "CamelGame: check_collision returns false when no overlap (camel)"
+           assert_equal true (CamelGame.check_collision camel [ obst ]) );
+         ( "CamelGame: check_collision returns false when no overlap "
          >:: fun _ ->
            let initial_info = CamelGame.initial_game_info () in
            let camel = initial_info.camel in
            let obst =
              { x = 1000.; y = 410.; width = 30.; height = 30.; speed = 5. }
            in
-           assert_bool "no collision"
-             (not (CamelGame.check_collision camel [ obst ])) );
-         ( "CamelGame: camel_jump when in-air increases y (camel)" >:: fun _ ->
+           assert_equal false (CamelGame.check_collision camel [ obst ]) );
+         ( "CamelGame: camel_jump when in-air increases y" >:: fun _ ->
            let initial_info = CamelGame.initial_game_info () in
            let camel = initial_info.camel in
            camel.y <- 350.;
            camel.on_ground <- false;
            camel.velocity <- 0.;
            CamelGame.camel_jump camel;
-           assert_bool "y increased" (camel.y > 350.);
-           assert_bool "still not on ground" (not camel.on_ground) );
-         ( "CamelGame: camel_jump on ground resets to ground (camel)"
-         >:: fun _ ->
+           assert_equal true (camel.y > 350.);
+           assert_equal true (not camel.on_ground) );
+         ( "CamelGame: camel_jump resets to ground" >:: fun _ ->
            let initial_info = CamelGame.initial_game_info () in
            let camel = initial_info.camel in
            camel.on_ground <- true;
@@ -161,8 +159,33 @@ let tests =
            assert_equal 400.0 camel.y;
            assert_equal 0.0 camel.velocity;
            assert_equal true camel.on_ground );
-         ( "CamelGame: Camel.stat can be created (camel)" >:: fun _ ->
-           let _s = { Camel.max = 100; current = 80; min = 0 } in
+         ( "CamelGame: init_game_timer initializes the timer" >:: fun _ ->
+           CamelGame.init_game_timer ();
+           let remaining = CamelGame.get_remaining_time () in
+           assert_equal true (remaining > 0.0) );
+         ( "CamelGame: get_remaining_time returns valid value" >:: fun _ ->
+           CamelGame.init_game_timer ();
+           let remaining = CamelGame.get_remaining_time () in
+           assert_equal true (remaining >= 0.0);
+           assert_equal true (remaining <= 30.0) );
+         ( "CamelGame: pause_timer pauses timer" >:: fun _ ->
+           CamelGame.init_game_timer ();
+           let before_pause = CamelGame.get_remaining_time () in
+           CamelGame.pause_timer ();
+           let after_pause = CamelGame.get_remaining_time () in
+           assert_equal true (abs_float (before_pause -. after_pause) < 0.1) );
+         ( "CamelGame: reset_timer resets paused timer" >:: fun _ ->
+           CamelGame.init_game_timer ();
+           CamelGame.pause_timer ();
+           CamelGame.reset_timer ();
+           let remaining = CamelGame.get_remaining_time () in
+           assert_equal true (remaining > 0.0) );
+         ( "CamelGame: game_won returns false if timer did not end" >:: fun _ ->
+           CamelGame.init_game_timer ();
+           CamelGame.reset_timer ();
+           assert_equal false (CamelGame.game_won ()) );
+         ( "CamelGame: spawn_obstacle runs" >:: fun _ ->
+           let _ = CamelGame.spawn_obstacle () in
            () );
        ]
 

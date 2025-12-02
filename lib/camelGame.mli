@@ -35,9 +35,9 @@ val initial_game_info : unit -> game_info
 val make_obstacle : float -> float -> obstacle
 (** [make_obstacle width height] creates a new obstacle *)
 
-val move_obstacle : unit -> bool
-(** [move_obstacle ()] checks if enough time has passed to spawn a new obstacle,
-    returns true if a spawn should occur *)
+val spawn_obstacle : unit -> bool
+(** [spawn_obstacle ()] checks if enough time has passed to spawn a new
+    obstacle, returns true if a spawn should occur *)
 
 val move_obstacles : obstacle list -> unit
 (** [move_obstacles obstacles] moves each obstacle in [obstacles] to the left by

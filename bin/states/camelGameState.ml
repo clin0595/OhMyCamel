@@ -120,7 +120,7 @@ let camel_game_run () =
     CamelGame.camel_jump !camel_game_info.camel;
 
     let obs_list = !(!camel_game_info.obstacles) in
-    if CamelGame.move_obstacle () then
+    if CamelGame.spawn_obstacle () then
       !camel_game_info.obstacles :=
         CamelGame.make_obstacle 50.0 70.0 :: obs_list;
 

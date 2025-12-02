@@ -84,7 +84,7 @@ let move_obstacles obstacles =
     seconds) *)
 let next_spawn_delay = ref 0.5
 
-let move_obstacle () =
+let spawn_obstacle () =
   let now = Unix.gettimeofday () in
   if now -. !last_spawn_time >= !next_spawn_delay then (
     last_spawn_time := now;
