@@ -10,3 +10,10 @@ val buy : Item.item -> unit
 
 val getBalance : unit -> int
 (**[getBalance] returns the current balance*)
+
+val get_inventory : unit -> Item.item list
+(**[get_inventory] returns the current inventory list*)
+
+val use_item : int -> Item.item
+(**[use_item index] removes and returns the item at [index] from the inventory
+   list. Raises [EmptyInventory] if the inventory is empty.*)
