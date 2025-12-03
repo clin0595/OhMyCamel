@@ -4,9 +4,10 @@ module MyCamel = struct
   type t = pet
 
   type pet_action =
-    | Play
-    | Feed
-    | Clean
+    | PlayNumber
+    | PlayMatching
+    | PlayCamel
+    | PlayTarget
     | UseItem of Item.item
     | EndTurn
 
@@ -22,18 +23,6 @@ module MyCamel = struct
       hunger = { max = 100; current = 100; min = 0 };
       hygiene = { max = 100; current = 100; min = 0 };
     }
-
-  let feed pet amount =
-    let _ = update_stat pet.hunger amount in
-    pet
-
-  let play pet amount =
-    let _ = update_stat pet.happiness amount in
-    pet
-
-  let clean pet amount =
-    let _ = update_stat pet.hygiene amount in
-    pet
 
   let use_item pet item =
     let _ = update_stat pet.hunger (Item.food_stat item) in

@@ -6,6 +6,7 @@ open States
 let pet = ref (Pet_state.MyCamel.create "Camel")
 let actions_remaining = ref 2
 let day = ref 1
+let end_on_return = ref false
 
 let end_turn () =
   pet := Pet_state.MyCamel.decrease_stat !pet;
@@ -17,9 +18,22 @@ let action action =
   if !actions_remaining > 0 then (
     actions_remaining := !actions_remaining - 1;
     match action with
-    | Pet_state.MyCamel.Play -> pet := Pet_state.MyCamel.play !pet 10
-    | Pet_state.MyCamel.Feed -> pet := Pet_state.MyCamel.feed !pet 15
-    | Pet_state.MyCamel.Clean -> pet := Pet_state.MyCamel.clean !pet 20
+    | Pet_state.MyCamel.PlayNumber ->
+        actions_remaining := !actions_remaining - 1;
+        if !actions_remaining = 0 then end_on_return := true;
+        set_state NumberGame
+    | Pet_state.MyCamel.PlayMatching ->
+        actions_remaining := !actions_remaining - 1;
+        if !actions_remaining = 0 then end_on_return := true;
+        set_state MatchingGame
+    | Pet_state.MyCamel.PlayCamel ->
+        actions_remaining := !actions_remaining - 1;
+        if !actions_remaining = 0 then end_on_return := true;
+        set_state CamelGame
+    | Pet_state.MyCamel.PlayTarget ->
+        actions_remaining := !actions_remaining - 1;
+        if !actions_remaining = 0 then end_on_return := true;
+        set_state TargetGame
     | Pet_state.MyCamel.UseItem item ->
         pet := Pet_state.MyCamel.use_item !pet item
     | Pet_state.MyCamel.EndTurn ->
@@ -70,6 +84,9 @@ let () =
     | Inventory ->
         InventoryState.run_inventory pet actions_remaining pet_message
     | PetCare ->
+        if !end_on_return then (
+          end_on_return := false;
+          end_turn ());
         draw_texture pet_sim_texture 0 0 Color.white;
         PetGameState.pet_game_run pet day actions_remaining pet_message;
         PetGameState.state_of_game action pet_message message

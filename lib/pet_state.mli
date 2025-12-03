@@ -5,9 +5,6 @@ module MyCamel : sig
 
   val update_stat : Camel.stat -> int -> Camel.stat
   val create : string -> t
-  val feed : t -> int -> t
-  val play : t -> int -> t
-  val clean : t -> int -> t
   val use_item : t -> Item.item -> t
   val decrease_stat : t -> t
   val is_alive : t -> bool
@@ -17,9 +14,10 @@ module MyCamel : sig
   val get_clean : t -> int
 
   type pet_action =
-    | Play
-    | Feed
-    | Clean
+    | PlayNumber
+    | PlayMatching
+    | PlayCamel
+    | PlayTarget
     | UseItem of Item.item
     | EndTurn
 end

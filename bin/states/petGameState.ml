@@ -23,44 +23,29 @@ let pet_game_run pet day actions_remaining pet_message =
     250 170 20 Color.gold;
   draw_text "Open Shop" 250 90 20 Color.darkgray;
   draw_text "S" 370 90 20 Color.brown;
-  draw_text "Open Inventory" 250 130 20 Color.darkgray;
-  draw_text "I" 420 130 20 Color.brown;
-  draw_text "End Turn" 500 90 20 Color.red;
-  draw_text "E" 620 90 20 Color.red;
+  draw_text "End Turn" 250 130 20 Color.red;
+  draw_text "E" 370 130 20 Color.red;
 
   draw_text !pet_message 400 755 25 Color.black;
 
-  draw_text "Actions:" 60 280 25 Color.black;
-  draw_text "Press:" 240 280 20 Color.brown;
-  draw_text "Play (+10 Happiness)" 60 320 20 Color.darkgray;
-  draw_text "1" 280 320 20 Color.brown;
-  draw_text "Feed (+10 Hunger)" 60 360 20 Color.darkgray;
-  draw_text "2" 280 360 20 Color.brown;
-  draw_text "Clean (+10 Hygiene)" 60 400 20 Color.darkgray;
-  draw_text "3" 280 400 20 Color.brown;
-  draw_text "Matching Game" 60 460 20 Color.darkgray;
-  draw_text "M" 280 460 20 Color.brown;
-  draw_text "Jumping Camel" 60 500 20 Color.darkgray;
-  draw_text "J" 280 500 20 Color.brown;
-  draw_text "Number Game" 60 540 20 Color.darkgray;
-  draw_text "N" 280 540 20 Color.brown;
+  draw_text "Care for your pet using" 60 280 20 Color.brown;
+  draw_text "items from inventory!" 60 300 20 Color.brown;
+  draw_text "Play mini-games to earn" 60 340 20 Color.brown;
+  draw_text "coins!" 60 360 20 Color.brown;
+  draw_text "Actions:" 60 390 20 Color.brown;
+  draw_text "Press:" 240 390 20 Color.brown;
+  draw_text "Inventory" 60 420 20 Color.darkgray;
+  draw_text "I" 280 420 20 Color.brown;
+  draw_text "Matching Game" 60 455 20 Color.darkgray;
+  draw_text "M" 280 455 20 Color.brown;
+  draw_text "Jumping Camel" 60 495 20 Color.darkgray;
+  draw_text "J" 280 495 20 Color.brown;
+  draw_text "Number Game" 60 538 20 Color.darkgray;
+  draw_text "N" 280 538 20 Color.brown;
   draw_text "Dune!" 60 580 20 Color.darkgray;
   draw_text "D" 280 580 20 Color.brown
 
-let stats_of_key action pet_message =
-  if is_key_pressed Key.One then (
-    action Pet_state.MyCamel.Play;
-    pet_message := "You played with your pet! +10 Happiness");
-  if is_key_pressed Key.Two then (
-    action Pet_state.MyCamel.Feed;
-    pet_message := "You fed your pet! +10 Hunger");
-  if is_key_pressed Key.Three then (
-    action Pet_state.MyCamel.Clean;
-    pet_message := "You cleaned your pet! +10 Hygiene")
-
 let state_of_game action pet_message message =
-  stats_of_key action pet_message;
-
   if is_key_pressed Key.N then (
     GameState.set_state NumberGame;
     message := "");
