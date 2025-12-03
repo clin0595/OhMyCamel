@@ -57,16 +57,16 @@ val med_target : target
 val right_flick : target
 (**[right_flick] is a flick target with the flick direction [Right]*)
 
-val detect_flick : unit -> direction option
+val detect_flick : float -> direction option
 (**[detect_flick] detects the direction the user is flicking*)
 
-val set_click : click_type -> unit
-(**[set_click click] sets the click to a new Vector*)
+val set_click : int -> int -> click_type -> unit
+(**[set_click x y click] sets the click at position (x,y) to a new Vector*)
 
 val generate_target : unit -> unit
 (**[generate_target] creates a random target*)
 
-val process_targets : unit -> unit
+val process_targets : float -> unit
 (**[process_targets] updates all active targets by subtracting some amount of
    life every frame*)
 
@@ -85,8 +85,15 @@ val remove_faded_combo : unit -> unit
 (**[remove_faded_combo] removes all active combo with [remaining_time] less than
    or equal to 0*)
 
+val process_combos : float -> unit
+(**[process_combo frame_time] updates all active combos by subtracting some
+   amount of remaining time every frame*)
+
 val get_score : unit -> int
 (**[get_score] is the player's current score*)
+
+val get_combo : unit -> int
+(**[get_combo] is the player's current combo*)
 
 val get_remaining_lives : unit -> int
 (**[get_remaining_lives] is the player's amount of lives left*)
@@ -100,11 +107,21 @@ val get_state : unit -> state
 val set_state : state -> unit
 (**[set_state state] sets the current state of the game to state*)
 
-val adjust_spawn_time : unit -> unit
+val adjust_spawn_time : float -> unit
 (**[adjust_spawn_time] decreased the interval between each target spawn*)
+
+val get_spawn_interval : unit -> float
+(**[get_spawn_interval] is the interval between each target spawn*)
 
 val calculate_earnings : unit -> int
 (**[calculate_earnings] is the amount the player earned*)
 
 val reset_game : unit -> unit
 (**[reset_game] resets the game*)
+
+val direction_to_string : direction option -> string
+(**[direction_to_string direction] returns string representation of [direction]*)
+
+val set_spawn_interval : float -> unit
+(**[set_spawn_interval interval] sets the target spawn interval to [interval].
+   For use in testing.*)

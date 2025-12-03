@@ -78,8 +78,7 @@ let draw_combos () =
       let fading_color =
         Color.create 255 0 136 (int_of_float (c.remaining_time *. 255.))
       in
-      draw_text (string_of_int c.number) 1150 60 100 fading_color;
-      c.remaining_time <- c.remaining_time -. Raylib.get_frame_time ())
+      draw_text (string_of_int c.number) 1150 60 100 fading_color)
     (get_current_combos ())
 
 (**[main_menu] draws the main menu onto view*)
@@ -119,27 +118,30 @@ let draw_healthbar () =
    players click point and release point will be used to detect whether a flick
    is made and check whether a target has been successfully hit.*)
 let process_click () =
-  if Raylib.is_mouse_button_pressed Raylib.MouseButton.Left then set_click Click;
-  if Raylib.is_mouse_button_down Raylib.MouseButton.Left then set_click Release;
+  if Raylib.is_mouse_button_pressed Raylib.MouseButton.Left then
+    set_click (get_mouse_x ()) (get_mouse_y ()) Click;
+  if Raylib.is_mouse_button_down Raylib.MouseButton.Left then
+    set_click (get_mouse_x ()) (get_mouse_y ()) Release;
   if Raylib.is_mouse_button_released Raylib.MouseButton.Left then
-    let flick = detect_flick () in
+    let flick = detect_flick (get_frame_time ()) in
     check_success_targets (get_current_targets ()) flick
 
 (**[game_play] runs the core game, generating and remove targets and combos from
    view, and processing user inputs. If the user runs out of lives, the game's
    state is switched to [EndGame]*)
 let game_play () =
-  adjust_spawn_time ();
+  adjust_spawn_time (get_frame_time ());
   draw_texture (Option.get !bg_tex) 0 0 Color.white;
   draw_text ("Score: " ^ string_of_int (get_score ())) 60 60 50 Color.white;
   draw_healthbar ();
   generate_target ();
   process_click ();
   draw_targets_to_view ();
-  process_targets ();
+  process_targets (get_frame_time ());
   remove_dead_targets ();
   remove_faded_combo ();
   draw_combos ();
+  process_combos (get_frame_time ());
   if get_remaining_lives () <= 0 then set_state EndGame
 
 (**[game_over] draws the game over screen on to view, displaying the amount of
