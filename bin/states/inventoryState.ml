@@ -5,17 +5,17 @@ let selected_index = ref 0
 let inventory_message = ref ""
 
 let draw_inventory () =
-  draw_rectangle 50 50 1200 700 Color.white;
+  draw_rectangle 50 50 1200 700 Color.beige;
   draw_rectangle 60 60 1180 80 Color.brown;
-  draw_text "Inventory" 500 80 40 Color.black;
-  draw_text "Press P to return to Pet" 450 680 20 Color.black;
-  draw_text "Use arrow keys to navigate, Enter to use item" 350 720 20
+  draw_text "Inventory" 520 80 40 Color.black;
+  draw_text "Press P to return to Pet" 500 680 20 Color.black;
+  draw_text "Use arrow keys to navigate, Enter to use item" 400 720 20
     Color.black
 
 let draw_inventory_items () =
   let items = Inventory.get_inventory () in
   if List.length items = 0 then
-    draw_text "Your inventory is empty! Visit shop to buy items." 300 350 25
+    draw_text "Your inventory is empty! Visit shop to buy items." 350 350 25
       Color.black
   else (
     draw_text
@@ -40,10 +40,10 @@ let draw_inventory_items () =
           (Printf.sprintf "Happiness: +%s" (List.nth stats 3))
           800 (y_pos + 10) 20 Color.darkblue;
         draw_text
-          (Printf.sprintf "Energy: +%s" (List.nth stats 4))
-          950 (y_pos + 10) 20 Color.darkpurple;
+          (Printf.sprintf "Hygiene: +%s" (List.nth stats 4))
+          1000 (y_pos + 10) 20 Color.darkpurple;
         if color then
-          draw_text "< Press ENTER to use >" 1050 (y_pos + 15) 18 Color.red)
+          draw_text "< Press ENTER to use >" 950 (y_pos + 33) 20 Color.maroon)
       items;
     if !inventory_message <> "" then
       draw_text !inventory_message 100 650 22 Color.darkgray)
