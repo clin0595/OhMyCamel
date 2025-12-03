@@ -41,6 +41,9 @@ let init lst =
 let name item = item.name
 let price item = item.price
 let image item = item.image
+let food_stat item = item.food_stat
+let happiness_stat item = item.happiness_stat
+let hygiene_stat item = item.hygiene_stat
 
 let displayDetails item =
   [

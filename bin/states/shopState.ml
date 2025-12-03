@@ -158,6 +158,7 @@ let run_shop () =
   | Some tex -> draw_texture tex 0 0 Color.white
   | None -> ());
   draw_balance ();
+  draw_text "Press P to return to your Pet" 500 720 25 Color.darkgray;
   draw_items ();
   if !current_state <> Menu then
     draw_shop_card

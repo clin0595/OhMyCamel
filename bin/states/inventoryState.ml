@@ -1,7 +1,5 @@
 open Raylib
 open Game_logic
-open Inventory
-open Pet_state.MyCamel
 
 let selected_index = ref 0
 let inventory_message = ref ""

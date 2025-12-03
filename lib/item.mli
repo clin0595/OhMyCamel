@@ -20,6 +20,15 @@ val price : item -> int
 val image : item -> string
 (**[image item] is the string file path of the item's image*)
 
+val food_stat : item -> int
+(**[food_stat item] is the food stat of [item]*)
+
+val happiness_stat : item -> int
+(**[happiness_stat item] is the happiness stat of [item]*)
+
+val hygiene_stat : item -> int
+(**[hygiene_stat item] is the hygiene stat of [item]*)
+
 val displayDetails : item -> string list
 (**[displayDetails item] is list of string description of [item], with its name,
    stats, and type of item*)

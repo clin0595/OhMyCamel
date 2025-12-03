@@ -7,7 +7,7 @@ module MyCamel = struct
     | Play
     | Feed
     | Clean
-    | PlayNumberGame
+    | UseItem of Item.item
     | EndTurn
 
   let update_stat stat change =
@@ -33,6 +33,12 @@ module MyCamel = struct
 
   let clean pet amount =
     let _ = update_stat pet.hygiene amount in
+    pet
+
+  let use_item pet item =
+    let _ = update_stat pet.hunger (Item.food_stat item) in
+    let _ = update_stat pet.happiness (Item.happiness_stat item) in
+    let _ = update_stat pet.hygiene (Item.hygiene_stat item) in
     pet
 
   let decrease_stat pet =

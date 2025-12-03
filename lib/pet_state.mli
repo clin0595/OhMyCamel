@@ -8,6 +8,7 @@ module MyCamel : sig
   val feed : t -> int -> t
   val play : t -> int -> t
   val clean : t -> int -> t
+  val use_item : t -> Item.item -> t
   val decrease_stat : t -> t
   val is_alive : t -> bool
   val get_name : t -> string
@@ -19,6 +20,6 @@ module MyCamel : sig
     | Play
     | Feed
     | Clean
-    | PlayNumberGame
+    | UseItem of Item.item
     | EndTurn
 end

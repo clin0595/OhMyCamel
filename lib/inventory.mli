@@ -1,4 +1,5 @@
 exception TooPoor
+exception EmptyInventory
 
 val earn : int -> unit
 (**[earn amount] increases [balance] by [amount]*)

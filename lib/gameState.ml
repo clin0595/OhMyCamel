@@ -3,6 +3,7 @@ type t =
   | NumberGame
   | TargetGame
   | Shop
+  | Inventory
   | PetCare
   | GameOver
   | CamelGame

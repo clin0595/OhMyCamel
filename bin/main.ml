@@ -20,15 +20,13 @@ let action action =
     | Pet_state.MyCamel.Play -> pet := Pet_state.MyCamel.play !pet 10
     | Pet_state.MyCamel.Feed -> pet := Pet_state.MyCamel.feed !pet 15
     | Pet_state.MyCamel.Clean -> pet := Pet_state.MyCamel.clean !pet 20
-    | Pet_state.MyCamel.PlayNumberGame -> set_state NumberGame
+    | Pet_state.MyCamel.UseItem item ->
+        pet := Pet_state.MyCamel.use_item !pet item
     | Pet_state.MyCamel.EndTurn ->
         actions_remaining := 0;
         end_turn ());
-  if
-    !actions_remaining = 0
-    && action <> Pet_state.MyCamel.EndTurn
-    && action <> Pet_state.MyCamel.PlayNumberGame
-  then end_turn ()
+  if !actions_remaining = 0 && action <> Pet_state.MyCamel.EndTurn then
+    end_turn ()
 
 let load_states () =
   MemoryGameState.load_textures ();
@@ -69,6 +67,8 @@ let () =
     (* Put Shop graphics here *)
     | Shop -> ShopState.run_shop ()
     | TargetGame -> TargetGameState.run_game ()
+    | Inventory ->
+        InventoryState.run_inventory pet actions_remaining pet_message
     | PetCare ->
         draw_texture pet_sim_texture 0 0 Color.white;
         PetGameState.pet_game_run pet day actions_remaining pet_message;

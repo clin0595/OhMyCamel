@@ -23,8 +23,10 @@ let pet_game_run pet day actions_remaining pet_message =
     250 170 20 Color.gold;
   draw_text "Open Shop" 250 90 20 Color.darkgray;
   draw_text "S" 370 90 20 Color.brown;
-  draw_text "End Turn" 250 130 20 Color.red;
-  draw_text "E" 370 130 20 Color.red;
+  draw_text "Open Inventory" 250 130 20 Color.darkgray;
+  draw_text "I" 420 130 20 Color.brown;
+  draw_text "End Turn" 500 90 20 Color.red;
+  draw_text "E" 620 90 20 Color.red;
 
   draw_text !pet_message 400 755 25 Color.black;
 
@@ -63,6 +65,7 @@ let state_of_game action pet_message message =
     GameState.set_state NumberGame;
     message := "");
   if is_key_pressed Key.S then GameState.set_state Shop;
+  if is_key_pressed Key.I then GameState.set_state Inventory;
   if is_key_pressed Key.D then GameState.set_state TargetGame;
   if is_key_pressed Key.J then GameState.set_state CamelGame;
   if is_key_pressed Key.M then GameState.set_state MatchingGame;
