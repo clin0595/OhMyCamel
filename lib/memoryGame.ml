@@ -98,4 +98,5 @@ let hide state =
 
 let reset () =
   attempts := 0;
+  reward_given := false;
   init ()
