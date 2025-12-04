@@ -47,13 +47,13 @@ let pet_game_run pet day actions_remaining pet_message =
 
 let state_of_game action pet_message message =
   if is_key_pressed Key.N then (
-    GameState.set_state NumberGame;
+    action Pet_state.MyCamel.PlayNumber;
     message := "");
   if is_key_pressed Key.S then GameState.set_state Shop;
   if is_key_pressed Key.I then GameState.set_state Inventory;
-  if is_key_pressed Key.D then GameState.set_state TargetGame;
-  if is_key_pressed Key.J then GameState.set_state CamelGame;
-  if is_key_pressed Key.M then GameState.set_state MatchingGame;
+  if is_key_pressed Key.D then action Pet_state.MyCamel.PlayTarget;
+  if is_key_pressed Key.J then action Pet_state.MyCamel.PlayCamel;
+  if is_key_pressed Key.M then action Pet_state.MyCamel.PlayMatching;
   if is_key_pressed Key.H then (
     GameState.set_state Home;
     message := "");

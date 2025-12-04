@@ -3,10 +3,16 @@ open Game_logic
 open GameState
 open States
 
-let pet = ref (Pet_state.MyCamel.create "Camel")
+let pet =
+  print_string "Enter your pet's name: ";
+  flush stdout;
+  let name = try read_line () with End_of_file -> "" in
+  let name = if String.trim name = "" then "Camel" else name in
+  ref (Pet_state.MyCamel.create name)
+
 let actions_remaining = ref 2
 let day = ref 1
-let end_on_return = ref false
+let should_end_turn_on_return = ref false
 
 let end_turn () =
   pet := Pet_state.MyCamel.decrease_stat !pet;
@@ -15,32 +21,31 @@ let end_turn () =
   if not (Pet_state.MyCamel.is_alive !pet) then set_state GameOver
 
 let action action =
-  if !actions_remaining > 0 then (
-    actions_remaining := !actions_remaining - 1;
+  if !actions_remaining > 0 then
     match action with
     | Pet_state.MyCamel.PlayNumber ->
         actions_remaining := !actions_remaining - 1;
-        if !actions_remaining = 0 then end_on_return := true;
+        if !actions_remaining = 0 then should_end_turn_on_return := true;
         set_state NumberGame
     | Pet_state.MyCamel.PlayMatching ->
         actions_remaining := !actions_remaining - 1;
-        if !actions_remaining = 0 then end_on_return := true;
+        if !actions_remaining = 0 then should_end_turn_on_return := true;
         set_state MatchingGame
     | Pet_state.MyCamel.PlayCamel ->
         actions_remaining := !actions_remaining - 1;
-        if !actions_remaining = 0 then end_on_return := true;
+        if !actions_remaining = 0 then should_end_turn_on_return := true;
         set_state CamelGame
     | Pet_state.MyCamel.PlayTarget ->
         actions_remaining := !actions_remaining - 1;
-        if !actions_remaining = 0 then end_on_return := true;
+        if !actions_remaining = 0 then should_end_turn_on_return := true;
         set_state TargetGame
     | Pet_state.MyCamel.UseItem item ->
-        pet := Pet_state.MyCamel.use_item !pet item
+        actions_remaining := !actions_remaining - 1;
+        pet := Pet_state.MyCamel.use_item !pet item;
+        if !actions_remaining = 0 then end_turn ()
     | Pet_state.MyCamel.EndTurn ->
         actions_remaining := 0;
-        end_turn ());
-  if !actions_remaining = 0 && action <> Pet_state.MyCamel.EndTurn then
-    end_turn ()
+        end_turn ()
 
 let load_states () =
   MemoryGameState.load_textures ();
@@ -84,8 +89,9 @@ let () =
     | Inventory ->
         InventoryState.run_inventory pet actions_remaining pet_message
     | PetCare ->
-        if !end_on_return then (
-          end_on_return := false;
+        (* Check if we need to end turn when returning from a mini-game *)
+        if !should_end_turn_on_return then (
+          should_end_turn_on_return := false;
           end_turn ());
         draw_texture pet_sim_texture 0 0 Color.white;
         PetGameState.pet_game_run pet day actions_remaining pet_message;
