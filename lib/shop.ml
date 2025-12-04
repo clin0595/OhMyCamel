@@ -1,7 +1,7 @@
 (**[shopInventory] is an Array of all items currently in shop*)
 let shop_inventory = ref [||]
 
-let initShop =
+let init_shop =
   let itemlst = Csv.load "data/storeItems.csv" in
   shop_inventory :=
     Array.init (List.length itemlst) (fun i -> Item.init (List.nth itemlst i))
