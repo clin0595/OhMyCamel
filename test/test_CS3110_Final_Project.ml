@@ -3,88 +3,9 @@ open Game_logic
 open CamelGame
 open TargetGame
 
-let test =
-  "Test Suite for lib"
+let camel_game_test =
+  "Test Suite for Camel Game"
   >::: [
-         ( "NumberGame: initial_game_info sets attempts to 3" >:: fun _ ->
-           let initial_info = NumberGame.initial_game_info () in
-           assert_equal initial_info.attempts_remaining 3 );
-         ( "NumberGame: correct guess on first try should leave 3 attempts \
-            left remaining and award 13 coins"
-         >:: fun _ ->
-           let initial_info = NumberGame.initial_game_info () in
-           let correct_num = initial_info.correct_number in
-           match NumberGame.guess_logic initial_info correct_num with
-           | NumberGame.Correct coins ->
-               assert_equal coins 13;
-               assert_equal initial_info.attempts_remaining 3
-           | _ -> assert_failure "Expected Correct result" );
-         ( "NumberGame: correct guess on second try should leave 2 attempts \
-            left remaining and award 12 coins"
-         >:: fun _ ->
-           let initial_info = NumberGame.initial_game_info () in
-           let correct_num = initial_info.correct_number in
-           let _ =
-             NumberGame.guess_logic initial_info
-               (if correct_num = 0 then 1 else 0)
-           in
-           match NumberGame.guess_logic initial_info correct_num with
-           | NumberGame.Correct coins ->
-               assert_equal coins 12;
-               assert_equal initial_info.attempts_remaining 2
-           | _ -> assert_failure "Expected Correct result" );
-         ( "NumberGame: incorrect guess first try should leave 1 attempt left \
-            remaining and award 11 coins"
-         >:: fun _ ->
-           let initial_info = NumberGame.initial_game_info () in
-           let wrong_guess = if initial_info.correct_number = 0 then 5 else 0 in
-           match NumberGame.guess_logic initial_info wrong_guess with
-           | NumberGame.Incorrect remaining ->
-               assert_equal remaining 2;
-               assert_equal initial_info.attempts_remaining 2
-           | _ -> assert_failure "Expected Incorrect result" );
-         ( "NumberGame: incorrect guess second try" >:: fun _ ->
-           let initial_info = NumberGame.initial_game_info () in
-           let wrong_num = if initial_info.correct_number = 0 then 1 else 0 in
-           let _ = NumberGame.guess_logic initial_info wrong_num in
-           match
-             NumberGame.guess_logic initial_info
-               (if wrong_num = 0 then 1 else 0)
-           with
-           | NumberGame.Incorrect remaining ->
-               assert_equal remaining 1;
-               assert_equal initial_info.attempts_remaining 1
-           | _ -> assert_failure "Expected Incorrect result" );
-         ( "NumberGame: game over after three wrong guesses" >:: fun _ ->
-           let initial_info = NumberGame.initial_game_info () in
-           let wrong_num = if initial_info.correct_number = 0 then 1 else 0 in
-           let another_wrong = if wrong_num = 0 then 2 else 0 in
-           let yet_another_wrong = if another_wrong = 0 then 3 else 0 in
-           let _ = NumberGame.guess_logic initial_info wrong_num in
-           let _ = NumberGame.guess_logic initial_info another_wrong in
-           match NumberGame.guess_logic initial_info yet_another_wrong with
-           | NumberGame.Game_over correct ->
-               assert_equal correct initial_info.correct_number;
-               assert_equal initial_info.attempts_remaining 0
-           | _ -> assert_failure "Expected Game_over result" );
-         ( "NumberGame: attempts decrement correctly" >:: fun _ ->
-           let initial_info = NumberGame.initial_game_info () in
-           assert_equal initial_info.attempts_remaining 3;
-           let wrong_guess = if initial_info.correct_number = 0 then 5 else 0 in
-           let _ = NumberGame.guess_logic initial_info wrong_guess in
-           assert_equal initial_info.attempts_remaining 2;
-           let _ =
-             NumberGame.guess_logic initial_info
-               (if wrong_guess = 0 then 1 else 0)
-           in
-           assert_equal initial_info.attempts_remaining 1 );
-         ( "NumberGame: correct number is in valid range" >:: fun _ ->
-           for _ = 1 to 10 do
-             let initial_info = NumberGame.initial_game_info () in
-             assert_equal true
-               (initial_info.correct_number >= 0
-               && initial_info.correct_number <= 9)
-           done );
          ( "CamelGame: initial_game_info has expected defaults" >:: fun _ ->
            let initial_info = CamelGame.initial_game_info () in
            assert_equal 140.0 initial_info.camel.x;
@@ -188,6 +109,90 @@ let test =
          ( "CamelGame: spawn_obstacle runs" >:: fun _ ->
            let _ = CamelGame.spawn_obstacle () in
            () );
+       ]
+
+let number_game_test =
+  "Test Suite for Number Game"
+  >::: [
+         ( "NumberGame: initial_game_info sets attempts to 3" >:: fun _ ->
+           let initial_info = NumberGame.initial_game_info () in
+           assert_equal initial_info.attempts_remaining 3 );
+         ( "NumberGame: correct guess on first try should leave 3 attempts \
+            left remaining and award 13 coins"
+         >:: fun _ ->
+           let initial_info = NumberGame.initial_game_info () in
+           let correct_num = initial_info.correct_number in
+           match NumberGame.guess_logic initial_info correct_num with
+           | NumberGame.Correct coins ->
+               assert_equal coins 13;
+               assert_equal initial_info.attempts_remaining 3
+           | _ -> assert_failure "Expected Correct result" );
+         ( "NumberGame: correct guess on second try should leave 2 attempts \
+            left remaining and award 12 coins"
+         >:: fun _ ->
+           let initial_info = NumberGame.initial_game_info () in
+           let correct_num = initial_info.correct_number in
+           let _ =
+             NumberGame.guess_logic initial_info
+               (if correct_num = 0 then 1 else 0)
+           in
+           match NumberGame.guess_logic initial_info correct_num with
+           | NumberGame.Correct coins ->
+               assert_equal coins 12;
+               assert_equal initial_info.attempts_remaining 2
+           | _ -> assert_failure "Expected Correct result" );
+         ( "NumberGame: incorrect guess first try should leave 1 attempt left \
+            remaining and award 11 coins"
+         >:: fun _ ->
+           let initial_info = NumberGame.initial_game_info () in
+           let wrong_guess = if initial_info.correct_number = 0 then 5 else 0 in
+           match NumberGame.guess_logic initial_info wrong_guess with
+           | NumberGame.Incorrect remaining ->
+               assert_equal remaining 2;
+               assert_equal initial_info.attempts_remaining 2
+           | _ -> assert_failure "Expected Incorrect result" );
+         ( "NumberGame: incorrect guess second try" >:: fun _ ->
+           let initial_info = NumberGame.initial_game_info () in
+           let wrong_num = if initial_info.correct_number = 0 then 1 else 0 in
+           let _ = NumberGame.guess_logic initial_info wrong_num in
+           match
+             NumberGame.guess_logic initial_info
+               (if wrong_num = 0 then 1 else 0)
+           with
+           | NumberGame.Incorrect remaining ->
+               assert_equal remaining 1;
+               assert_equal initial_info.attempts_remaining 1
+           | _ -> assert_failure "Expected Incorrect result" );
+         ( "NumberGame: game over after three wrong guesses" >:: fun _ ->
+           let initial_info = NumberGame.initial_game_info () in
+           let wrong_num = if initial_info.correct_number = 0 then 1 else 0 in
+           let another_wrong = if wrong_num = 0 then 2 else 0 in
+           let yet_another_wrong = if another_wrong = 0 then 3 else 0 in
+           let _ = NumberGame.guess_logic initial_info wrong_num in
+           let _ = NumberGame.guess_logic initial_info another_wrong in
+           match NumberGame.guess_logic initial_info yet_another_wrong with
+           | NumberGame.Game_over correct ->
+               assert_equal correct initial_info.correct_number;
+               assert_equal initial_info.attempts_remaining 0
+           | _ -> assert_failure "Expected Game_over result" );
+         ( "NumberGame: attempts decrement correctly" >:: fun _ ->
+           let initial_info = NumberGame.initial_game_info () in
+           assert_equal initial_info.attempts_remaining 3;
+           let wrong_guess = if initial_info.correct_number = 0 then 5 else 0 in
+           let _ = NumberGame.guess_logic initial_info wrong_guess in
+           assert_equal initial_info.attempts_remaining 2;
+           let _ =
+             NumberGame.guess_logic initial_info
+               (if wrong_guess = 0 then 1 else 0)
+           in
+           assert_equal initial_info.attempts_remaining 1 );
+         ( "NumberGame: correct number is in valid range" >:: fun _ ->
+           for _ = 1 to 10 do
+             let initial_info = NumberGame.initial_game_info () in
+             assert_equal true
+               (initial_info.correct_number >= 0
+               && initial_info.correct_number <= 9)
+           done );
        ]
 
 (**[generate_target_five] generates 5 random targets*)
@@ -365,5 +370,7 @@ let target_game_test =
              (Inventory.getBalance ()) );
        ]
 
-let tests = "test suite" >::: [ test; target_game_test ]
+let tests =
+  "test suite" >::: [ camel_game_test; number_game_test; target_game_test ]
+
 let _ = run_test_tt_main tests
