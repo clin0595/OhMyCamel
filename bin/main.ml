@@ -12,7 +12,6 @@ let pet =
 
 let actions_remaining = ref 2
 let day = ref 1
-let should_end_turn_on_return = ref false
 
 let end_turn () =
   pet := Pet_state.MyCamel.decrease_stat !pet;
@@ -25,20 +24,20 @@ let action action =
     match action with
     | Pet_state.MyCamel.PlayNumber ->
         actions_remaining := !actions_remaining - 1;
-        if !actions_remaining = 0 then should_end_turn_on_return := true;
-        set_state NumberGame
+        set_state NumberGame;
+        if !actions_remaining = 0 then end_turn ()
     | Pet_state.MyCamel.PlayMatching ->
         actions_remaining := !actions_remaining - 1;
-        if !actions_remaining = 0 then should_end_turn_on_return := true;
-        set_state MatchingGame
+        set_state MatchingGame;
+        if !actions_remaining = 0 then end_turn ()
     | Pet_state.MyCamel.PlayCamel ->
         actions_remaining := !actions_remaining - 1;
-        if !actions_remaining = 0 then should_end_turn_on_return := true;
-        set_state CamelGame
+        set_state CamelGame;
+        if !actions_remaining = 0 then end_turn ()
     | Pet_state.MyCamel.PlayTarget ->
         actions_remaining := !actions_remaining - 1;
-        if !actions_remaining = 0 then should_end_turn_on_return := true;
-        set_state TargetGame
+        set_state TargetGame;
+        if !actions_remaining = 0 then end_turn ()
     | Pet_state.MyCamel.UseItem item ->
         actions_remaining := !actions_remaining - 1;
         pet := Pet_state.MyCamel.use_item !pet item;
@@ -87,12 +86,10 @@ let () =
     | Shop -> ShopState.run_shop ()
     | TargetGame -> TargetGameState.run_game ()
     | Inventory ->
-        InventoryState.run_inventory pet actions_remaining pet_message
+        InventoryState.run_inventory pet actions_remaining pet_message;
+        (* Check if turn should end after using item in inventory *)
+        if !actions_remaining = 0 then end_turn ()
     | PetCare ->
-        (* Check if we need to end turn when returning from a mini-game *)
-        if !should_end_turn_on_return then (
-          should_end_turn_on_return := false;
-          end_turn ());
         draw_texture pet_sim_texture 0 0 Color.white;
         PetGameState.pet_game_run pet day actions_remaining pet_message;
         PetGameState.state_of_game action pet_message message

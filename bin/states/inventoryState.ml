@@ -84,9 +84,6 @@ let handle_inventory_input pet_ref actions_ref pet_message_ref =
        else if new_length = 0 then selected_index := 0
      with Inventory.EmptyInventory -> inventory_message := "No item selected!");
 
-  if is_key_pressed Key.Enter && !actions_ref = 0 then
-    inventory_message := "No actions remaining today!";
-
   (* Return to pet care *)
   if is_key_pressed Key.P then (
     GameState.set_state PetCare;
