@@ -166,8 +166,12 @@ let number_game_test =
          ( "NumberGame: game over after three wrong guesses" >:: fun _ ->
            let initial_info = NumberGame.initial_game_info () in
            let wrong_num = if initial_info.correct_number = 0 then 1 else 0 in
-           let another_wrong = if wrong_num = 0 then 2 else 0 in
-           let yet_another_wrong = if another_wrong = 0 then 3 else 0 in
+           let another_wrong =
+             if initial_info.correct_number = 1 then 2 else 1
+           in
+           let yet_another_wrong =
+             if initial_info.correct_number = 2 then 3 else 2
+           in
            let _ = NumberGame.guess_logic initial_info wrong_num in
            let _ = NumberGame.guess_logic initial_info another_wrong in
            match NumberGame.guess_logic initial_info yet_another_wrong with
