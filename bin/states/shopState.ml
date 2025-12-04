@@ -67,7 +67,7 @@ let load () =
 
 (**[draw_shop_card item] draws the item cards onto view*)
 let draw_shop_card item =
-  draw_rectangle 335 195 630 410 Color.pink;
+  draw_rectangle 335 195 630 410 Color.beige;
   draw_rectangle_rec back_button Color.red;
   Raylib.draw_text "Back" 415 533 24 Color.white;
   draw_rectangle_rec buy_button Color.green;

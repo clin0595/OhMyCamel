@@ -1,5 +1,5 @@
-val initShop : unit
-(**[initShop] initializes the shop where the items are defined in
+val init_shop : unit
+(**[init_shop] initializes the shop where the items are defined in
    [data/storeItems.csv]*)
 
 val get_shop_inventory : Item.item array
