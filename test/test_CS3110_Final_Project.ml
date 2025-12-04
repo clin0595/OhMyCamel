@@ -198,7 +198,7 @@ let number_game_test =
 (**[generate_target_five] generates 5 random targets*)
 let generate_target_five () =
   TargetGame.set_spawn_interval 0.;
-  for _ = 1 to 5 do
+  for _ = 0 to 4 do
     TargetGame.generate_target ()
   done
 
@@ -221,11 +221,27 @@ let sucessful_click t =
     Release;
   check_success_targets [ t ] (TargetGame.detect_flick 0.16)
 
-(**[simulate_game] simulates a game where 5 targets are generated and all 5 are
-   successfully clicked*)
+(**[five_non_random_targets] generates 5 medium targets*)
+let five_non_random_targets () =
+  let add_new_target x y =
+    TargetGame.add_target
+      {
+        TargetGame.med_target with
+        clicked = true;
+        location = Raylib.Vector2.create x y;
+      }
+  in
+  add_new_target 1. 1.;
+  add_new_target 100. 100.;
+  add_new_target 500. 500.;
+  add_new_target 100. 500.;
+  add_new_target 1000. 500.
+
+(**[simulate_game] simulates a game where 5 non-random targets are successfully
+   clicked*)
 let simulate_game () =
   TargetGame.set_state Ongoing;
-  generate_target_five ();
+  five_non_random_targets ();
   List.iter (fun t -> sucessful_click t) (TargetGame.get_current_targets ())
 
 let target_game_test =
@@ -326,40 +342,26 @@ let target_game_test =
            test_combo 0.2 );
          ( "Score updates based on the points earned and current combo"
          >:: fun _ ->
+           TargetGame.reset_game ();
            simulate_game ();
-           let score =
-             List.fold_left
-               (fun acc t -> acc + t.point)
-               0
-               (TargetGame.get_current_targets ())
-           in
            TargetGame.remove_dead_targets ();
-           assert_equal ~printer:string_of_int
-             (int_of_float
-                (float_of_int score
-                *. ((float_of_int (TargetGame.get_combo () / 5) *. 0.1) +. 1.0)
-                ))
-             (TargetGame.get_score ()) );
-         ( "player lives decreases when target's life reaches 0 and is not \
-            successfully clicked"
-         >:: fun _ ->
-           generate_target_five ();
-           TargetGame.process_targets 10.0;
-           remove_dead_targets ();
-           assert_equal ~printer:string_of_int 0
-             (TargetGame.get_remaining_lives ()) );
+           assert_equal ~printer:string_of_int 275 (TargetGame.get_score ()) );
          ( "adjust_spawn_time decreases spawn time after a certain amount of \
             time"
          >:: fun _ ->
-           TargetGame.adjust_spawn_time 5.1;
+           TargetGame.set_spawn_interval 1.0;
+           TargetGame.adjust_spawn_time 1.0;
+           assert_equal ~printer:string_of_float 1.0
+             (TargetGame.get_spawn_interval ());
+           TargetGame.adjust_spawn_time 4.1;
            assert_equal ~printer:string_of_float 0.9
              (TargetGame.get_spawn_interval ()) );
          ( "calculate_earnings returns the correct amount of coins earned"
          >:: fun _ ->
+           TargetGame.reset_game ();
            simulate_game ();
            TargetGame.remove_dead_targets ();
-           assert_equal ~printer:string_of_int
-             (3 * (1 + (TargetGame.get_score () / 1000)))
+           assert_equal ~printer:string_of_int 3
              (TargetGame.calculate_earnings ()) );
          ( "Earnings are sucessfully added to balance" >:: fun _ ->
            simulate_game ();

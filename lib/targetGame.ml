@@ -283,3 +283,6 @@ let direction_to_string = function
   | None -> "none"
 
 let set_spawn_interval interval = current_state.spawn_interval <- interval
+
+let add_target t =
+  current_state.current_targets <- t :: current_state.current_targets

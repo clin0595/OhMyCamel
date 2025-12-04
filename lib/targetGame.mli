@@ -125,3 +125,6 @@ val direction_to_string : direction option -> string
 val set_spawn_interval : float -> unit
 (**[set_spawn_interval interval] sets the target spawn interval to [interval].
    For use in testing.*)
+
+val add_target : target -> unit
+(**[add_target t] adds target [t] onto list of active targets. Used for testing.*)
