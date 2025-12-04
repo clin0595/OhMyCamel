@@ -360,20 +360,17 @@ let target_game_test =
            TargetGame.adjust_spawn_time 4.1;
            assert_equal ~printer:string_of_float 0.9
              (TargetGame.get_spawn_interval ()) );
-         ( "calculate_earnings returns the correct amount of coins earned"
+         ( "calculate_earnings returns the correct amount of coins earned and \
+            earnings are successfully added to balance"
          >:: fun _ ->
            TargetGame.reset_game ();
            simulate_game ();
            TargetGame.remove_dead_targets ();
            assert_equal ~printer:string_of_int 3
-             (TargetGame.calculate_earnings ()) );
-         ( "Earnings are sucessfully added to balance" >:: fun _ ->
-           simulate_game ();
-           TargetGame.remove_dead_targets ();
-           let earnings = TargetGame.calculate_earnings () in
+             (TargetGame.calculate_earnings ());
+           Inventory.reset_balance ();
            TargetGame.reset_game ();
-           assert_equal ~printer:string_of_int earnings
-             (Inventory.getBalance ()) );
+           assert_equal ~printer:string_of_int 3 (Inventory.getBalance ()) );
        ]
 
 let tests =

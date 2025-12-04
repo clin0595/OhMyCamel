@@ -18,3 +18,6 @@ val get_inventory : unit -> Item.item list
 val use_item : int -> Item.item
 (**[use_item index] removes and returns the item at [index] from the inventory
    list. Raises [EmptyInventory] if the inventory is empty.*)
+
+val reset_balance : unit -> unit
+(**[reset_balance] sets user balance to 0. For testing purposes*)

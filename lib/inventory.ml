@@ -28,3 +28,5 @@ let use_item index =
     let item = List.nth !inventory index in
     inventory := List.filteri (fun i _ -> i <> index) !inventory;
     item
+
+let reset_balance () = balance := 0
