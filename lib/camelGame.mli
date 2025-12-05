@@ -4,6 +4,9 @@ type camel_state = {
   mutable velocity : float;
   mutable on_ground : bool;
 }
+(** The type [camel_state] represents the state of the camel in the game. It
+    includes the camel's position (x, y), its vertical velocity, and whether it
+    is currently on the ground. *)
 
 type obstacle = {
   mutable x : float;
@@ -12,11 +15,16 @@ type obstacle = {
   mutable height : float;
   mutable speed : float;
 }
+(** The type [obstacle] represents an obstacle in the game. It includes the
+    obstacle's position (x, y), its dimensions (width, height), and its speed of
+    movement. *)
 
 type game_state =
   | Playing
   | GameOver
   | Won
+      (** The type [game_state] represents the overall state of the game. It can
+          be in one of three states: Playing, GameOver, or Won. *)
 
 type game_info = {
   camel : camel_state;
@@ -25,6 +33,9 @@ type game_info = {
   obstacles : obstacle list ref;
   game : game_state;
 }
+(** The type [game_info] encapsulates the entire state of the camel game,
+    including the camel's state, the current score, whether the game is over,
+    the list of obstacles, and the overall game state. *)
 
 val camel_jump : camel_state -> unit
 (** [camel_jump camel] makes the camel jump if it is on the ground *)

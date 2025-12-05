@@ -32,6 +32,7 @@ let draw_background () =
   draw_text "Jumping Camel" 500 50 40 Color.black;
   draw_text "Press SPACE to jump" 900 50 30 Color.darkgray
 
+(** [draw_camel camel] draws the camel on the screen *)
 let draw_camel (camel : CamelGame.camel_state) =
   match !camel_texture with
   | Some tex ->
