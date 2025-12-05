@@ -4,8 +4,6 @@ type camel_state = {
   mutable velocity : float;
   mutable on_ground : bool;
 }
-(** [camel_state] represents the state of the camel in the game, including its
-    position, velocity, and whether it is on the ground. *)
 
 type obstacle = {
   mutable x : float;
@@ -15,8 +13,6 @@ type obstacle = {
   mutable speed : float;
 }
 
-(** [game_state] represents the current state of the game. Can be Playing,
-    GameOver, or Won. *)
 type game_state =
   | Playing
   | GameOver
@@ -29,10 +25,7 @@ type game_info = {
   obstacles : obstacle list ref;
   game : game_state;
 }
-(** [game_info] represents the overall state of the camel game, including the
-    camel, score, game status, and obstacles. *)
 
-(** [initial_game_info ()] initializes the game state for the camel game. *)
 let initial_game_info () =
   {
     camel = { x = 140.; y = 400.; velocity = 0.; on_ground = true };
@@ -42,31 +35,16 @@ let initial_game_info () =
     game = Playing;
   }
 
-(** [last_spawn_time] keeps track of the last time an obstacle was spawned *)
 let last_spawn_time = ref 0.0
-
-(** [game_start_time] keeps track of when the game started *)
 let game_start_time = ref 0.0
-
-(** [game_paused_time] tracks the elapsed time when game is paused (None =
-    running) *)
 let game_paused_time = ref None
-
-(** [game_duration] is the total duration of the game in seconds *)
 let game_duration = 30.0
-
-(** [gravity] represents the gravitational force applied to the camel *)
 let gravity = 0.7
-
-(** [ground_y] represents the y-coordinate of the ground *)
 let ground_y = 400.0
 
-(** [make_obstacle width height] creates a new obstacle with the given width and
-    height at the starting x position. *)
 let make_obstacle width height =
   { x = 1500.0; y = 420.0; width; height; speed = 7.0 }
 
-(** [camel_jump camel] makes the camel jump if it is on the ground *)
 let camel_jump camel =
   camel.velocity <- camel.velocity +. gravity;
   camel.y <- camel.y +. camel.velocity;
@@ -76,12 +54,10 @@ let camel_jump camel =
     camel.velocity <- 0.;
     camel.on_ground <- true)
 
-(** [move_obstacles obstacles] moves all obstacles to the left by their speed *)
 let move_obstacles obstacles =
   List.iter (fun o -> o.x <- o.x -. o.speed) obstacles
 
-(** [next_spawn_delay] tracks the next spawn delay (random between 1.0 and 4.0
-    seconds) *)
+let next_spawn_delay = ref 0.5
 let next_spawn_delay = ref 0.5
 
 let spawn_obstacle () =
@@ -92,36 +68,27 @@ let spawn_obstacle () =
     true)
   else false
 
-(**[delete_obstacles] removes obstacles that have moved off the screen *)
 let delete_obstacles obstacles =
   List.filter (fun o -> o.x +. o.width > 0.) obstacles
 
-(** [init_game_timer ()] initializes the game timer *)
 let init_game_timer () =
   game_start_time := Unix.gettimeofday ();
   last_spawn_time := Unix.gettimeofday ()
 
-(** [get_elapsed_time ()] returns the elapsed time in seconds *)
 let get_elapsed_time () =
   match !game_paused_time with
   | Some paused_elapsed -> paused_elapsed
   | None -> Unix.gettimeofday () -. !game_start_time
 
-(** [get_remaining_time ()] returns the remaining time in seconds *)
 let get_remaining_time () = max 0.0 (game_duration -. get_elapsed_time ())
 
-(** [pause_timer ()] freezes the timer at its current elapsed time *)
 let pause_timer () =
   if !game_paused_time = None then
     game_paused_time := Some (Unix.gettimeofday () -. !game_start_time)
 
-(** [reset_timer ()] resets the timer for a new game *)
 let reset_timer () = game_paused_time := None
-
-(** [game_won ()] returns true if the timer has reached zero *)
 let game_won () = get_remaining_time () <= 0.0
 
-(**[check_collision] checks if the camel has collided with any obstacles *)
 let check_collision (camel : camel_state) (obstacles : obstacle list) : bool =
   let camel_left = camel.x
   and camel_top = camel.y

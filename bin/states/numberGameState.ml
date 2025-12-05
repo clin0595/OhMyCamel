@@ -1,23 +1,13 @@
 open Raylib
 open Game_logic
 
-(** [number_game_info] is the current state of the number game *)
 let number_game_info = ref (NumberGame.initial_game_info ())
-
-(** [game_over] indicates whether the game is over *)
 let game_over = ref false
-
-(** [clarkson_texture] is the texture for Professor Clarkson's image *)
 let clarkson_texture : Texture.t option ref = ref None
-
-(** [win_clarkson_texture] is the texture for Professor Clarkson's winning image
-*)
 let win_clarkson_texture : Texture.t option ref = ref None
-
 let game_texture : Texture.t option ref = ref None
 let gameover_texture : Texture.t option ref = ref None
 
-(** [load] loads the Clarkson image and background*)
 let load () =
   let clarkson_image = load_image "assets/clarkson_image.png" in
 
@@ -42,21 +32,17 @@ let load () =
   unload_image gameover_image;
   gameover_texture := Some texbg2
 
-(** [draw_clarkson ()] draws the image of Professor Clarkson on the screen. *)
 let draw_clarkson () =
   let tex = if !game_over then !win_clarkson_texture else !clarkson_texture in
   match tex with
   | Some t -> draw_texture_ex t (Vector2.create 350. 100.) 0. 0.15 Color.white
   | None -> draw_text "No texture loaded" 50 50 20 Color.red
 
-(** [draw_background ()] draws the background on the screen. *)
 let draw_background () =
   let tex = if !game_over then !gameover_texture else !game_texture in
   match tex with
   | Some t -> draw_texture t 0 0 Color.white
   | None -> draw_text "No texture loaded" 50 50 20 Color.red
-
-(** [draw_UI ()] draws the static UI elements of the number game. *)
 
 let draw_UI () =
   draw_background ();
@@ -66,7 +52,6 @@ let draw_UI () =
   draw_rectangle_gradient_v 0 650 1300 200 Color.white Color.lightgray;
   draw_text "Professor Clarkson" 40 670 30 Color.black
 
-(** [number_game_run message] runs the number game, updating the UI. *)
 let number_game_run message =
   draw_UI ();
 
