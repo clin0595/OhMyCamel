@@ -3,6 +3,7 @@ open Game_logic
 open GameState
 open States
 
+(**[pet] is the name of your pet*)
 let pet =
   print_string "Enter your pet's name: ";
   flush stdout;
@@ -10,15 +11,22 @@ let pet =
   let name = if String.trim name = "" then "Camel" else name in
   ref (Pet_state.MyCamel.create name)
 
+(**[actions_remaining] the amount of action remaining in current day*)
 let actions_remaining = ref 2
+
+(**[day] is the number of days in the game*)
+
 let day = ref 1
 
+(**[end_turn] ends the current turn and deducts from each stat. If a stat
+   reaches 0, the state is set to [GameOver]*)
 let end_turn () =
   pet := Pet_state.MyCamel.decrease_stat !pet;
   actions_remaining := 2;
   day := !day + 1;
   if not (Pet_state.MyCamel.is_alive !pet) then set_state GameOver
 
+(**[action action] runs the [action] the player is taking*)
 let action action =
   if !actions_remaining > 0 then
     match action with
@@ -46,6 +54,7 @@ let action action =
         actions_remaining := 0;
         end_turn ()
 
+(**[load_states] loads the requires assets*)
 let load_states () =
   MemoryGameState.load_textures ();
   ShopState.load ();
@@ -53,6 +62,7 @@ let load_states () =
   TargetGameState.load ();
   CamelGameState.load ()
 
+(*Main game loop*)
 let () =
   init_window 1300 800 "Camel Pet Simulator";
   set_target_fps 60;
