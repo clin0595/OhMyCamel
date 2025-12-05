@@ -1,8 +1,8 @@
-val init_shop : unit
-(**[init_shop] initializes the shop where the items are defined in
-   [data/storeItems.csv]*)
+val init_shop : string -> unit
+(**[init_shop file_path] initializes the shop where the items are defined in
+   [file_path]*)
 
-val get_shop_inventory : Item.item array
+val get_shop_inventory : unit -> Item.item array
 (**[get_shop_inventory] is the shop's inventory*)
 
 val get_item_details : Item.item -> string list

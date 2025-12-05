@@ -20,8 +20,6 @@ let earn amount = balance := !balance + amount
 let getBalance () = !balance
 let get_inventory () = !inventory
 
-(**[use_item index] removes and returns the item at [index] from the inventory
-   list*)
 let use_item index =
   if List.length !inventory = 0 then raise EmptyInventory
   else
@@ -30,3 +28,4 @@ let use_item index =
     item
 
 let reset_balance () = balance := 0
+let clear_inventory () = inventory := []

@@ -626,6 +626,59 @@ let inventory_tests =
          "workflow" >:: test_workflow;
        ]
 
+let shop_tests =
+  "Shop Tests"
+  >::: [
+         ( "Item_details return correspondings item's details" >:: fun _ ->
+           Shop.init_shop "../data/storeItems.csv";
+           let string_array_to_string array =
+             List.fold_left (fun acc i -> acc ^ " " ^ i) "" array
+           in
+           let item_detail1 =
+             Shop.get_item_details (Shop.get_shop_inventory ()).(1)
+           in
+           assert_equal ~printer:string_array_to_string
+             [ "Saltbush salad"; "a food item"; "5"; "2"; "0" ]
+             item_detail1;
+           let item_detail2 =
+             Shop.get_item_details (Shop.get_shop_inventory ()).(2)
+           in
+           assert_equal ~printer:string_array_to_string
+             [ "Prickly pie"; "a food item"; "10"; "10"; "0" ]
+             item_detail2 );
+         ( "Purchase_item successfully added item to inventory and deducts \
+            from balance"
+         >:: fun _ ->
+           let item_array_to_string array =
+             List.fold_left (fun acc i -> acc ^ " " ^ Item.name i) "" array
+           in
+           Shop.init_shop "../data/storeItems.csv";
+           Inventory.reset_balance ();
+           Inventory.clear_inventory ();
+           Inventory.earn 100;
+           (*Inventory is empty before purchase and balance is unchanged*)
+           assert_equal ~printer:item_array_to_string []
+             (Inventory.get_inventory ());
+           assert_equal ~printer:string_of_int 100 (Inventory.getBalance ());
+           Shop.purchase_item (Shop.get_shop_inventory ()).(1);
+           (*Inventory contains item purchased and balance is deducted
+             accordingly*)
+           assert_equal ~printer:item_array_to_string
+             [ (Shop.get_shop_inventory ()).(1) ]
+             (Inventory.get_inventory ());
+           assert_equal ~printer:string_of_int 92 (Inventory.getBalance ());
+           (*Inventory contains item purchased and balance is deducted
+             accordingly*)
+           Shop.purchase_item (Shop.get_shop_inventory ()).(2);
+           assert_equal ~printer:item_array_to_string
+             [
+               (Shop.get_shop_inventory ()).(2);
+               (Shop.get_shop_inventory ()).(1);
+             ]
+             (Inventory.get_inventory ());
+           assert_equal ~printer:string_of_int 74 (Inventory.getBalance ()) );
+       ]
+
 let tests =
   "test suite"
   >::: [
@@ -634,6 +687,7 @@ let tests =
          target_game_test;
          item_tests;
          inventory_tests;
+         shop_tests;
        ]
 
 let _ = run_test_tt_main tests

@@ -52,10 +52,10 @@ let gap_between_items = 20
 let next_item_offset = item_card_side + gap_between_items
 
 let load () =
+  Shop.init_shop "data/storeItems.csv";
   let bg_img = load_image "assets/store_bg.png" in
   bg_texture := Some (load_texture_from_image bg_img);
   unload_image bg_img;
-
   item_images :=
     Array.map
       (fun item ->
@@ -63,7 +63,7 @@ let load () =
         let item_image_tex = load_texture_from_image item_image in
         unload_image item_image;
         item_image_tex)
-      Shop.get_shop_inventory
+      (Shop.get_shop_inventory ())
 
 (**[draw_shop_card item] draws the item cards onto view*)
 let draw_shop_card item =
@@ -148,8 +148,8 @@ let process_click () =
         then
           try
             Shop.purchase_item
-              Shop.get_shop_inventory.(get_index !current_click_x
-                                         !current_click_y);
+              (Shop.get_shop_inventory ()).(get_index !current_click_x
+                                              !current_click_y);
             current_state := Menu
           with Inventory.TooPoor -> print_endline "no money"))
 
@@ -162,6 +162,6 @@ let run_shop () =
   draw_items ();
   if !current_state <> Menu then
     draw_shop_card
-      Shop.get_shop_inventory.(get_index !current_click_x !current_click_y);
+      (Shop.get_shop_inventory ()).(get_index !current_click_x !current_click_y);
   process_click ();
   if is_key_pressed Key.P then GameState.set_state PetCare
