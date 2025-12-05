@@ -15,13 +15,13 @@ pm:
   name: Alexander Jankowich
   netid: aej56
 # Set to false if you don't want your gallery entry to be public.
-publish: false
+publish: true
 # Pithy title
 title: "Oh My Camel"
 # OK if this is a Cornell Github link, but public gallery viewers won't be able to see it.
 git-repo: "https://github.coecis.cornell.edu/cl2728/CS3110-Final-Project"
 # Replace the URL with your own demo video.
-demo-video-url: "https://www.youtube.com/watch?v=fjSj6PQz-xs"
+demo-video-url: "https://youtu.be/Ym-7fR7WlUo"
 # Write a short, attention-grabbing description of your project.
 desc: >
   Our project is a pet camel simulator. The game involves an adorable pet camel which the 
