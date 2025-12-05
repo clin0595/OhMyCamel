@@ -35,17 +35,18 @@ type obstacle = {
     - [speed] is a non-negative finite float.
     - [x] and [y] are finite floats. *)
 
+(** The type [game_state] represents the overall state of the game. It can be in
+    one of three states: Playing, GameOver, or Won.
+
+    Abstraction function / representation for [game_state]: AF(Playing) = the
+    game is actively running. AF(GameOver) = the player has lost. AF(Won) = the
+    player has won (timer expired with success). No additional representation
+    invariants beyond the finite enumerated variants apply. *)
+
 type game_state =
   | Playing
   | GameOver
   | Won
-      (** The type [game_state] represents the overall state of the game. It can
-          be in one of three states: Playing, GameOver, or Won. *)
-
-(** Abstraction function / representation for [game_state]: AF(Playing) = the
-    game is actively running. AF(GameOver) = the player has lost. AF(Won) = the
-    player has won (timer expired with success). No additional representation
-    invariants beyond the finite enumerated variants apply. *)
 
 type game_info = {
   camel : camel_state;

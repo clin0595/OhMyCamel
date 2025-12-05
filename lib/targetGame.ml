@@ -40,6 +40,11 @@ type game_state = {
   mutable release_click : Raylib.Vector2.t;
   mutable current_combos : combo list;
 }
+(**[game_state] is the current state of the game. It contains info on the
+   current score, combo count, time till the spawn interval is reduced, time
+   till next target spawns, lives, the targets present in the game, the current
+   state, the most recent click and point at which the click was released, and
+   all present combos.*)
 
 (**[current_state] is the current [game_state] of the game*)
 let current_state =

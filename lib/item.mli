@@ -1,7 +1,14 @@
 type item
 
-(**[item_type] is the type of an item. An item can be of type [Food],
-   [Entertainment], [Tool], or [Other]*)
+(** The type [item_type] represents the type of item. It can be in one of four
+    types: Food, Entertainment, Tool, or Other.
+
+    Abstraction function / representation for [item_type]: AF(Food) = a food
+    item. Items of type Food has hunger as their highest stat. AF(Entertainment)
+    = An entertainment item. Items of type Entertainment has happiness as their
+    highest stat. AF(Tool) = a tool item. Items of type Tool has hygiene as
+    their highest stat. AF(Other) = all other items. No additional
+    representation invariants beyond the finite enumerated variants apply. *)
 type item_type =
   | Food
   | Entertainment

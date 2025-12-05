@@ -1,17 +1,37 @@
-(**[state] is the current state of the game*)
+(** The type [state] represents the overall state of the game. It can be in one
+    of three states: [Menu], [Ongoing], or [EndGame].
+
+    Abstraction function / representation for [state]: AF(Menu) = the game is in
+    the main menu. AF(Ongoing) = the game is currently being played. AF(EndGame)
+    = the game has concluded. No additional representation invariants beyond the
+    finite enumerated variants apply. *)
 type state =
   | Menu
   | Ongoing
   | EndGame
 
-(**[direction] is the direction in which a flick target has to be flicked*)
+(** The type [direction] represents a flick direction or the direction at which
+    the sure must flick their mouse. It can be one of four direction: [Left],
+    [Right], [Up] or [Down].
+
+    Abstraction function / representation for [direction]: AF(Left) = A mouse
+    flick in the left direction. AF(Right) = A mouse flick in the right
+    direction. AF(Up) = A mouse flick in the up direction. AF(Down) = A mouse
+    flick in the down direction. No additional representation invariants beyond
+    the finite enumerated variants apply. *)
 type direction =
   | Left
   | Right
   | Up
   | Down
 
-(**[click_type] is the type of click the user inputs*)
+(** The type [click_type] represents a click performed by the user. It can be
+    one of two different clicks: [Click] or [Release].
+
+    Abstraction function / representation for [click_type]: AF(Click) = The left
+    mouse button is down. AF(Release) = The left mouse button is released. No
+    additional representation invariants beyond the finite enumerated variants
+    apply. *)
 type click_type =
   | Click
   | Release
@@ -24,32 +44,36 @@ type target = {
   mutable life : float;
   mutable clicked : bool;
 }
-(**[target] is the target in the game.*)
+(** A single target in the target game.
+
+    Abstraction function: A target centered at [location] with a radius of
+    [radius]. The target awards [point] amounts of points when successfully
+    clicked or flicked in the correct direction specified by [flick]. The target
+    despawns after [life] reaaches 0. When a user successfully clicks a target,
+    [clicked] is true.
+
+    Representation invariant:
+    - [point] is a finite integer
+    - [location] is a [Vector2] with [Vector2.x] and [Vector2.y] within the size
+      of the game window
+    - [radius] and [life] are finite floats
+    - [flick] is a [Direction]
+    - [clicked] is true when the user successfully clicks or flicks on the
+      target *)
 
 type combo = {
   number : int;
   mutable remaining_time : float;
 }
-(**[combo] is the combo in the game that is to be drawn to view.*)
+(** A single combo number in the target game.
 
-type game_state = {
-  mutable score : int;
-  mutable combo : int;
-  mutable time : float;
-  mutable spawn_timer : float;
-  mutable spawn_interval : float;
-  mutable remaining_lives : int;
-  mutable current_targets : target list;
-  mutable state : state;
-  mutable point_click : Raylib.Vector2.t;
-  mutable release_click : Raylib.Vector2.t;
-  mutable current_combos : combo list;
-}
-(**[game_state] is the current state of the game. It contains info on the
-   current score, combo count, time till the spawn interval is reduced, time
-   till next target spawns, lives, the targets present in the game, the current
-   state, the most recent click and point at which the click was released, and
-   all present combos.*)
+    Abstraction function: A combo with the number [number] that is drawn on the
+    view for a set amount of time determined by [remaining_time]. When
+    [remaining_time] hits 0, the combo is removed from view.
+
+    Representation invariant:
+    - [number] is a finite integer
+    - [remaining_time] is a finite float *)
 
 val med_target : target
 (**[med_target] is a 50 point target of radius 50 and a life of 3*)
