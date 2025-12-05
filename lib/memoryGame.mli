@@ -3,6 +3,20 @@ type card = {
   flipped : bool;
   matched : bool;
 }
+(** A single card in the memory-matching game.
+
+    Abstraction function: A [card] represents one tile on the game board.
+    - [value] is the card’s pair identifier.
+    - [flipped] indicates whether the card is revealed to the player.
+    - [matched] indicates whether the card's matching pair was found and
+      revealed.
+
+    Representation invariant:
+    - [value] is a nonnegative integer representing the card’s identity. Cards
+      with equal values form a matching pair.
+    - If [matched = true], then [flipped = true]. (A card that has been
+      permanently matched must always be face-up.)
+    - If [matched = false], the card may be either flipped or unflipped. *)
 
 type t
 
