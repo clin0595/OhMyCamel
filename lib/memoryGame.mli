@@ -6,6 +6,9 @@ type card = {
 
 type t
 
+val attempts : int ref
+(** [attempts] is the number of attempts made *)
+
 val size_of_grid : int
 (** [size_of_grid] is the size of the grid *)
 

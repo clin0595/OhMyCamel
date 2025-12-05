@@ -377,6 +377,91 @@ let target_game_test =
            TargetGame.reset_game () );
        ]
 
+let memory_game_tests =
+  "Test Suite Memory Game"
+  >::: [
+         ( "Initializes a 4 by 4 grid where the card should be different \
+            majority of the time"
+         >:: fun _ ->
+           let state1 = MemoryGame.init () in
+           let state2 = MemoryGame.init () in
+
+           (* Grid is 4 by 4 *)
+           for r = 0 to MemoryGame.size_of_grid - 1 do
+             for c = 0 to MemoryGame.size_of_grid - 1 do
+               ignore (MemoryGame.get_card r c state1)
+             done
+           done;
+           (* Two inits should differ most of the time (random shuffle) *)
+           let same = ref true in
+           for i = 0 to 3 do
+             for j = 0 to 3 do
+               if
+                 (MemoryGame.get_card i j state1).value
+                 <> (MemoryGame.get_card i j state2).value
+               then same := false
+             done
+           done;
+           assert_bool "init should shuffle deck" (not !same) );
+         ( "When a game first starts, determine_win should return false since \
+            none of the cards are matched yet."
+         >:: fun _ ->
+           let state1 = MemoryGame.init () in
+
+           assert_equal (MemoryGame.determine_win state1) false );
+         ( "The number of attempts in the beginning of the game should start \
+            at  and should be 0 after reseting the game too"
+         >:: fun _ ->
+           assert_equal (MemoryGame.get_attempts ()) 0;
+           let reset_state = MemoryGame.reset () in
+
+           assert_equal (MemoryGame.determine_win reset_state) false;
+           assert_equal (MemoryGame.get_attempts ()) 0 );
+         ( "The number of coins gained from a game determines on the number of \
+            attempts made"
+         >:: fun _ ->
+           MemoryGame.attempts := 8;
+           assert_equal 30 (MemoryGame.determine_coins ());
+           MemoryGame.attempts := 10;
+           assert_equal 15 (MemoryGame.determine_coins ());
+           MemoryGame.attempts := 14;
+           assert_equal 10 (MemoryGame.determine_coins ());
+           MemoryGame.attempts := 20;
+           assert_equal 5 (MemoryGame.determine_coins ());
+           MemoryGame.attempts := 40;
+           assert_equal 2 (MemoryGame.determine_coins ()) );
+         ( "Testing flipping and hiding the card" >:: fun _ ->
+           let state = MemoryGame.init () in
+           let state1, _ = MemoryGame.flip (0, 0) state in
+           let state2 = MemoryGame.hide state1 in
+           assert_bool "card should be hidden"
+             (not (MemoryGame.get_card 0 0 state2).flipped);
+           let state = MemoryGame.init () in
+           assert_bool "should not win immediately"
+             (not (MemoryGame.determine_win state));
+
+           let st_ref = ref state in
+           for r = 0 to 3 do
+             for c = 0 to 3 do
+               let value = (MemoryGame.get_card r c !st_ref).value in
+               for r2 = 0 to 3 do
+                 for c2 = 0 to 3 do
+                   if
+                     (r, c) <> (r2, c2)
+                     && (MemoryGame.get_card r2 c2 !st_ref).value = value
+                   then
+                     let s1, _ = MemoryGame.flip (r, c) !st_ref in
+                     let s2, _ = MemoryGame.flip (r2, c2) s1 in
+                     st_ref := s2
+                 done
+               done
+             done
+           done;
+
+           assert_bool "win state should be true"
+             (MemoryGame.determine_win !st_ref) );
+       ]
+
 let food_item_data =
   [ "food"; "Prickly Pie"; "10"; "10"; "5"; "0"; "prickly_pie.png" ]
 
@@ -687,6 +772,7 @@ let tests =
          target_game_test;
          item_tests;
          inventory_tests;
+         memory_game_tests;
          shop_tests;
        ]
 
