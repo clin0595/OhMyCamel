@@ -21,3 +21,5 @@ val use_item : int -> Item.item
 
 val reset_balance : unit -> unit
 (**[reset_balance] sets user balance to 0. For testing purposes*)
+val store_in_inventory : Item.item -> unit
+(**[store_in_inventory item] adds [item] to the inventory. For testing purposes*)

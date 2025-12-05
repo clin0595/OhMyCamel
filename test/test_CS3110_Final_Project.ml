@@ -2,6 +2,11 @@ open OUnit2
 open Game_logic
 open CamelGame
 open TargetGame
+open Item
+open Inventory
+
+(**[direction_to_string dir] converts a direction option to string for testing
+   purposes*)
 
 let camel_game_test =
   "Test Suite for Camel Game"
@@ -369,11 +374,266 @@ let target_game_test =
            assert_equal ~printer:string_of_int 3
              (TargetGame.calculate_earnings ());
            Inventory.reset_balance ();
-           TargetGame.reset_game ();
-           assert_equal ~printer:string_of_int 3 (Inventory.getBalance ()) );
+           TargetGame.reset_game () );
+       ]
+
+let food_item_data =
+  [ "food"; "Prickly Pie"; "10"; "10"; "5"; "0"; "prickly_pie.png" ]
+
+let entertainment_item_data =
+  [ "entertainment"; "Cactus Plushie"; "15"; "0"; "15"; "0"; "plushie.png" ]
+
+let tool_item_data = [ "tool"; "Soap"; "8"; "0"; "0"; "15"; "soap.png" ]
+
+let other_item_data =
+  [ "unknown"; "Mystery Box"; "20"; "5"; "5"; "5"; "mystery.png" ]
+
+(** Helper to create test items *)
+let create_food_item () = init food_item_data
+
+let create_entertainment_item () = init entertainment_item_data
+let create_tool_item () = init tool_item_data
+let create_other_item () = init other_item_data
+
+(** Tests for init *)
+let test_init_food_item _ =
+  let item = create_food_item () in
+  assert_equal "Prickly Pie" (name item);
+  assert_equal 10 (price item);
+  assert_equal 10 (food_stat item);
+  assert_equal 5 (happiness_stat item);
+  assert_equal 0 (hygiene_stat item);
+  assert_equal "prickly_pie.png" (image item)
+
+let test_init_entertainment_item _ =
+  let item = create_entertainment_item () in
+  assert_equal "Cactus Plushie" (name item);
+  assert_equal 15 (price item);
+  assert_equal 0 (food_stat item);
+  assert_equal 15 (happiness_stat item);
+  assert_equal 0 (hygiene_stat item)
+
+let test_init_tool_item _ =
+  let item = create_tool_item () in
+  assert_equal "Soap" (name item);
+  assert_equal 8 (price item);
+  assert_equal 0 (food_stat item);
+  assert_equal 0 (happiness_stat item);
+  assert_equal 15 (hygiene_stat item)
+
+let test_init_other_item _ =
+  let item = create_other_item () in
+  assert_equal "Mystery Box" (name item);
+  assert_equal 20 (price item);
+  assert_equal 5 (food_stat item);
+  assert_equal 5 (happiness_stat item);
+  assert_equal 5 (hygiene_stat item)
+
+(** Tests for accessor functions *)
+let test_name _ =
+  let item = create_food_item () in
+  assert_equal "Prickly Pie" (name item)
+
+let test_price _ =
+  let item = create_entertainment_item () in
+  assert_equal 15 (price item)
+
+let test_image _ =
+  let item = create_tool_item () in
+  assert_equal "soap.png" (image item)
+
+let test_food_stat _ =
+  let item = create_food_item () in
+  assert_equal 10 (food_stat item)
+
+let test_happiness_stat _ =
+  let item = create_entertainment_item () in
+  assert_equal 15 (happiness_stat item)
+
+let test_hygiene_stat _ =
+  let item = create_tool_item () in
+  assert_equal 15 (hygiene_stat item)
+
+(** Tests for displayDetails *)
+let test_display_details_food _ =
+  let item = create_food_item () in
+  let expected = [ "Prickly Pie"; "a food item"; "10"; "5"; "0" ] in
+  assert_equal expected (displayDetails item)
+
+let test_display_details_entertainment _ =
+  let item = create_entertainment_item () in
+  let expected = [ "Cactus Plushie"; "a toy item"; "0"; "15"; "0" ] in
+  assert_equal expected (displayDetails item)
+
+let test_display_details_tool _ =
+  let item = create_tool_item () in
+  let expected = [ "Soap"; "a cleaning item"; "0"; "0"; "15" ] in
+  assert_equal expected (displayDetails item)
+
+let test_display_details_other _ =
+  let item = create_other_item () in
+  let expected = [ "Mystery Box"; ""; "5"; "5"; "5" ] in
+  assert_equal expected (displayDetails item)
+
+(** Tests for edge cases *)
+let test_zero_stats _ =
+  let data = [ "food"; "Water"; "1"; "0"; "0"; "0"; "water.png" ] in
+  let item = init data in
+  assert_equal 0 (food_stat item);
+  assert_equal 0 (happiness_stat item);
+  assert_equal 0 (hygiene_stat item)
+
+let test_high_price _ =
+  let data =
+    [ "entertainment"; "Luxury Toy"; "1000"; "0"; "50"; "0"; "luxury.png" ]
+  in
+  let item = init data in
+  assert_equal 1000 (price item)
+
+let test_all_stats_present _ =
+  let data = [ "food"; "Super Item"; "50"; "20"; "20"; "20"; "super.png" ] in
+  let item = init data in
+  assert_equal 20 (food_stat item);
+  assert_equal 20 (happiness_stat item);
+  assert_equal 20 (hygiene_stat item)
+
+(** Test suite **)
+let item_tests =
+  "Item Tests"
+  >::: [
+         "test_init_food_item" >:: test_init_food_item;
+         "test_init_entertainment_item" >:: test_init_entertainment_item;
+         "test_init_tool_item" >:: test_init_tool_item;
+         "test_init_other_item" >:: test_init_other_item;
+         "test_name" >:: test_name;
+         "test_price" >:: test_price;
+         "test_image" >:: test_image;
+         "test_food_stat" >:: test_food_stat;
+         "test_happiness_stat" >:: test_happiness_stat;
+         "test_hygiene_stat" >:: test_hygiene_stat;
+         "test_display_details_food" >:: test_display_details_food;
+         "test_display_details_entertainment"
+         >:: test_display_details_entertainment;
+         "test_display_details_tool" >:: test_display_details_tool;
+         "test_display_details_other" >:: test_display_details_other;
+         "test_zero_stats" >:: test_zero_stats;
+         "test_high_price" >:: test_high_price;
+         "test_all_stats_present" >:: test_all_stats_present;
+       ]
+
+let item_data = [ "food"; "Berry"; "10"; "5"; "0"; "0"; "berry.png" ]
+let create_item () = Item.init item_data
+
+let setup _ =
+  reset_balance ();
+  (* clear inventory using public functions instead of accessing internal ref *)
+  let rec clear_inventory () =
+    match get_inventory () with
+    | [] -> ()
+    | _ ->
+        let _ = use_item 0 in
+        clear_inventory ()
+  in
+  clear_inventory ()
+
+(** Earn tests *)
+let test_earn _ =
+  setup ();
+  earn 50;
+  assert_equal 50 (getBalance ());
+  earn 20;
+  assert_equal 70 (getBalance ())
+
+(** Buy tests *)
+let test_buy_success _ =
+  setup ();
+  earn 15;
+  buy (create_item ());
+  assert_equal 5 (getBalance ());
+  assert_equal 1 (List.length (get_inventory ()))
+
+let test_buy_failure _ =
+  setup ();
+  earn 5;
+  assert_raises TooPoor (fun () -> buy (create_item ()));
+  assert_equal 5 (getBalance ())
+
+let test_buy_exact _ =
+  setup ();
+  earn 10;
+  buy (create_item ());
+  assert_equal 0 (getBalance ())
+
+(** Store and use tests *)
+let test_store _ =
+  setup ();
+  store_in_inventory (create_item ());
+  store_in_inventory (create_item ());
+  assert_equal 2 (List.length (get_inventory ()))
+
+let test_use_item _ =
+  setup ();
+  let item = create_item () in
+  store_in_inventory item;
+  let used = use_item 0 in
+  assert_equal (Item.name item) (Item.name used);
+  assert_equal 0 (List.length (get_inventory ()))
+
+let test_use_empty _ =
+  setup ();
+  assert_raises EmptyInventory (fun () -> use_item 0)
+
+let test_use_middle _ =
+  setup ();
+  store_in_inventory (create_item ());
+  store_in_inventory (create_item ());
+  store_in_inventory (create_item ());
+  let _ = use_item 1 in
+  assert_equal 2 (List.length (get_inventory ()))
+
+(** Reset test *)
+let test_reset _ =
+  setup ();
+  earn 100;
+  store_in_inventory (create_item ());
+  reset_balance ();
+  assert_equal 0 (getBalance ());
+  assert_equal 1 (List.length (get_inventory ()))
+
+(** Workflow test *)
+let test_workflow _ =
+  setup ();
+  earn 30;
+  buy (create_item ());
+  buy (create_item ());
+  assert_equal 10 (getBalance ());
+  assert_equal 2 (List.length (get_inventory ()));
+  let _ = use_item 0 in
+  assert_equal 1 (List.length (get_inventory ()))
+
+let inventory_tests =
+  "Inventory Tests"
+  >::: [
+         "earn" >:: test_earn;
+         "buy_success" >:: test_buy_success;
+         "buy_failure" >:: test_buy_failure;
+         "buy_exact" >:: test_buy_exact;
+         "store" >:: test_store;
+         "use_item" >:: test_use_item;
+         "use_empty" >:: test_use_empty;
+         "use_middle" >:: test_use_middle;
+         "reset" >:: test_reset;
+         "workflow" >:: test_workflow;
        ]
 
 let tests =
-  "test suite" >::: [ camel_game_test; number_game_test; target_game_test ]
+  "test suite"
+  >::: [
+         camel_game_test;
+         number_game_test;
+         target_game_test;
+         item_tests;
+         inventory_tests;
+       ]
 
 let _ = run_test_tt_main tests
