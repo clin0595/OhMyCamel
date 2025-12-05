@@ -160,10 +160,7 @@ let number_game_test =
            let initial_info = NumberGame.initial_game_info () in
            let wrong_num = if initial_info.correct_number = 0 then 1 else 0 in
            let _ = NumberGame.guess_logic initial_info wrong_num in
-           match
-             NumberGame.guess_logic initial_info
-               (if wrong_num = 0 then 1 else 0)
-           with
+           match NumberGame.guess_logic initial_info wrong_num with
            | NumberGame.Incorrect remaining ->
                assert_equal remaining 1;
                assert_equal initial_info.attempts_remaining 1
@@ -187,13 +184,10 @@ let number_game_test =
          ( "NumberGame: attempts decrement correctly" >:: fun _ ->
            let initial_info = NumberGame.initial_game_info () in
            assert_equal initial_info.attempts_remaining 3;
-           let wrong_guess = if initial_info.correct_number = 0 then 5 else 0 in
-           let _ = NumberGame.guess_logic initial_info wrong_guess in
+           let wrong_num = if initial_info.correct_number = 0 then 1 else 0 in
+           let _ = NumberGame.guess_logic initial_info wrong_num in
            assert_equal initial_info.attempts_remaining 2;
-           let _ =
-             NumberGame.guess_logic initial_info
-               (if wrong_guess = 0 then 1 else 0)
-           in
+           let _ = NumberGame.guess_logic initial_info wrong_num in
            assert_equal initial_info.attempts_remaining 1 );
          ( "NumberGame: correct number is in valid range" >:: fun _ ->
            for _ = 1 to 10 do
