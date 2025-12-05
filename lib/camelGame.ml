@@ -58,7 +58,6 @@ let move_obstacles obstacles =
   List.iter (fun o -> o.x <- o.x -. o.speed) obstacles
 
 let next_spawn_delay = ref 0.5
-let next_spawn_delay = ref 0.5
 
 let spawn_obstacle () =
   let now = Unix.gettimeofday () in
