@@ -1,7 +1,9 @@
 open Raylib
 open Game_logic
 
+(**[selected_index] stores the currently selected index in the inventory*)
 let selected_index = ref 0
+
 let inventory_message = ref ""
 
 let draw_inventory () =
@@ -63,7 +65,6 @@ let handle_inventory_input pet_ref actions_ref pet_message_ref =
     selected_index := max 0 (!selected_index - 1);
     inventory_message := "");
 
-  (* Use item *)
   (if is_key_pressed Key.Enter && List.length items > 0 && !actions_ref > 0 then
      try
        let item = Inventory.use_item !selected_index in
@@ -77,14 +78,12 @@ let handle_inventory_input pet_ref actions_ref pet_message_ref =
            (List.nth stats 4);
        pet_message_ref := !inventory_message;
 
-       (* Adjust selected index if needed *)
        let new_length = List.length (Inventory.get_inventory ()) in
        if !selected_index >= new_length && new_length > 0 then
          selected_index := new_length - 1
        else if new_length = 0 then selected_index := 0
      with Inventory.EmptyInventory -> inventory_message := "No item selected!");
 
-  (* Return to pet care *)
   if is_key_pressed Key.P then (
     GameState.set_state PetCare;
     inventory_message := "";
